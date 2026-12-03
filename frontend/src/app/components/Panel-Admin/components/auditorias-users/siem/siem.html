@@ -1,0 +1,620 @@
+<div class="fade-in">
+
+  <!-- ===== BARRA SUPERIOR ===== -->
+  <div class="pro-card siem-barra">
+    <div class="siem-modos" role="group" aria-label="Origen de los datos">
+      <button type="button" class="btn-icon-text" [ngClass]="!simulando() ? 'btn-primary' : 'btn-light'" (click)="cambiarModo('real')">
+        <span class="material-icons">sensors</span> Monitoreo real
+      </button>
+      <button type="button" class="btn-icon-text" [ngClass]="simulando() ? 'btn-primary' : 'btn-light'" (click)="cambiarModo('sim')">
+        <span class="material-icons">school</span> Simulación
+      </button>
+    </div>
+
+    <div class="actions-wrapper">
+      <span class="siem-estado siem-estado-error" *ngIf="sinConexion()">
+        <span class="material-icons">cloud_off</span> Sin conexión
+      </span>
+      <span class="siem-estado" *ngIf="!sinConexion() && !simulando()">
+        <span class="siem-pulso"></span> En vivo
+      </span>
+      <div class="select-wrapper" *ngIf="!simulando()">
+        <span class="material-icons select-icon">schedule</span>
+        <select class="pro-select" aria-label="Periodo" [ngModel]="horas()" (ngModelChange)="cambiarPeriodo($event)">
+          <option *ngFor="let p of periodos" [ngValue]="p.horas">{{ p.texto }}</option>
+        </select>
+      </div>
+      <button type="button" class="btn-icon-text btn-light" (click)="exportarEventos()" [disabled]="procesando() || totalEventos() === 0">
+        <span class="material-icons">download</span> Eventos
+      </button>
+      <button type="button" class="btn-icon-text btn-primary" (click)="abrirInforme()" [disabled]="!hayDatos()">
+        <span class="material-icons">summarize</span> Informe
+      </button>
+    </div>
+  </div>
+
+  <!-- ===== CONTROLES DE SIMULACIÓN ===== -->
+  <div class="pro-card" *ngIf="simulando()">
+    <div class="siem-sim">
+      <div class="select-wrapper siem-escenario">
+        <span class="material-icons select-icon">theater_comedy</span>
+        <select class="pro-select" aria-label="Escenario" [(ngModel)]="escenario">
+          <option *ngFor="let e of escenarios()" [value]="e.codigo">{{ e.nombre }}</option>
+        </select>
+      </div>
+      <button type="button" class="btn-icon-text" [ngClass]="turno() ? 'btn-light' : 'btn-primary'" (click)="iniciarTurno()" [disabled]="procesando()">
+        <span class="material-icons">{{ turno() ? 'restart_alt' : 'play_circle' }}</span> {{ turno() ? 'Nuevo turno' : 'Iniciar turno' }}
+      </button>
+
+      <ng-container *ngIf="turno() as t">
+        <ng-container *ngIf="t.estado === 'EN_CURSO'">
+          <button type="button" class="btn-icon-text btn-primary" (click)="alternarMarcha()">
+            <span class="material-icons">{{ corriendo() ? 'pause' : 'play_arrow' }}</span> {{ corriendo() ? 'Pausar' : 'Continuar' }}
+          </button>
+          <button type="button" class="btn-icon-text btn-light" (click)="avanzar(1)" [disabled]="corriendo()" title="Avanzar 30 segundos simulados">
+            <span class="material-icons">skip_next</span> Paso
+          </button>
+          <div class="siem-modos" role="group" aria-label="Velocidad">
+            <button type="button" class="btn-icon-text siem-vel" *ngFor="let v of [1, 2, 4]"
+                    [ngClass]="velocidad() === v ? 'btn-primary' : 'btn-light'" (click)="velocidad.set(v)">{{ v }}×</button>
+          </div>
+          <button type="button" class="btn-icon-text btn-light" (click)="cerrarTurno()" [disabled]="procesando()">
+            <span class="material-icons">flag</span> Cerrar turno
+          </button>
+        </ng-container>
+        <button type="button" class="btn-icon-text btn-light" (click)="descartarTurno()" [disabled]="procesando()" title="Borrar la simulación">
+          <span class="material-icons">delete</span>
+        </button>
+      </ng-container>
+    </div>
+
+    <div class="siem-progreso" *ngIf="turno() as t">
+      <div class="flex-between">
+        <span class="text-sm text-dark">{{ t.nombre }}
+          <span class="badge" [ngClass]="t.estado === 'EN_CURSO' ? 'badge-indigo' : 'badge-gray'">{{ t.estado === 'EN_CURSO' ? 'En curso' : 'Cerrado' }}</span>
+        </span>
+        <span class="text-sm text-muted">Minuto {{ t.minuto }} de {{ t.totalMinutos }}</span>
+      </div>
+      <div class="siem-barra-progreso"><div [style.width.%]="(t.tick / t.totalTicks) * 100"></div></div>
+      <p class="text-sm text-muted siem-sin-margen">{{ descripcionEscenario() }} Los datos son ficticios y no afectan al sistema real.</p>
+    </div>
+  </div>
+
+  <div class="pro-card" *ngIf="simulando() && !turno() && !cargando()">
+    <div class="empty-state-pro">
+      <div class="empty-icon bg-indigo-light text-indigo"><span class="material-icons">school</span></div>
+      <h4>Práctica de analista SOC</h4>
+      <p>Elige un escenario e inicia el turno. Clasifica las alertas: al decidir sabrás si acertaste.</p>
+    </div>
+  </div>
+
+  <ng-container *ngIf="hayDatos()">
+
+    <!-- ===== INDICADORES ===== -->
+    <div class="siem-kpis">
+      <div class="siem-kpi">
+        <div class="icon-box bg-indigo-light text-indigo"><span class="material-icons">receipt_long</span></div>
+        <div><p>Eventos</p><strong>{{ resumen()?.eventos ?? '—' }}</strong></div>
+      </div>
+      <div class="siem-kpi">
+        <div class="icon-box siem-rojo"><span class="material-icons">notifications_active</span></div>
+        <div><p>Alertas abiertas</p><strong>{{ resumen()?.alertasAbiertas ?? '—' }}</strong>
+          <small *ngIf="resumen()?.criticasAbiertas" class="text-red">{{ resumen()?.criticasAbiertas }} {{ resumen()?.criticasAbiertas === 1 ? 'crítica' : 'críticas' }}</small></div>
+      </div>
+      <div class="siem-kpi">
+        <div class="icon-box siem-ambar"><span class="material-icons">gpp_maybe</span></div>
+        <div><p>Incidentes</p><strong>{{ resumen()?.incidentes ?? '—' }}</strong>
+          <small *ngIf="resumen()?.incidentesAbiertos">{{ resumen()?.incidentesAbiertos }} sin cerrar</small></div>
+      </div>
+      <div class="siem-kpi" title="Tiempo medio entre el primer evento y su detección">
+        <div class="icon-box siem-azul"><span class="material-icons">timer</span></div>
+        <div><p>MTTD</p><strong>{{ minutos(resumen()?.mttdMin) }}</strong></div>
+      </div>
+      <div class="siem-kpi" *ngIf="!simulando()" title="Tiempo medio entre la detección y la decisión del analista">
+        <div class="icon-box siem-verde"><span class="material-icons">rule</span></div>
+        <div><p>Tiempo de decisión</p><strong>{{ minutos(resumen()?.mttrMin) }}</strong></div>
+      </div>
+      <div class="siem-kpi" *ngIf="simulando()" title="Decisiones correctas sobre el total de alertas decididas">
+        <div class="icon-box siem-verde"><span class="material-icons">task_alt</span></div>
+        <div><p>Triaje correcto</p><strong>{{ precision() === null ? '—' : precision() + '%' }}</strong>
+          <small *ngIf="resumen()?.decididas">{{ resumen()?.correctas }} de {{ resumen()?.decididas }}</small></div>
+      </div>
+    </div>
+
+    <!-- ===== VISTAS ===== -->
+    <div class="nav-pills-container siem-vistas">
+      <button type="button" class="nav-pill" [class.active]="vista() === 'panel'" (click)="cambiarVista('panel')">
+        <span class="material-icons">dashboard</span> Panel
+      </button>
+      <button type="button" class="nav-pill" [class.active]="vista() === 'incidentes'" (click)="cambiarVista('incidentes')">
+        <span class="material-icons">gpp_maybe</span> Incidentes
+        <span class="badge badge-error" *ngIf="incidentesAbiertos().length">{{ incidentesAbiertos().length }}</span>
+      </button>
+      <button type="button" class="nav-pill" [class.active]="vista() === 'reglas'" (click)="cambiarVista('reglas')">
+        <span class="material-icons">tune</span> Reglas
+      </button>
+      <button type="button" class="nav-pill" [class.active]="vista() === 'indicadores'" (click)="cambiarVista('indicadores')">
+        <span class="material-icons">fingerprint</span> Indicadores
+      </button>
+      <button type="button" class="nav-pill" *ngIf="!simulando()" [class.active]="vista() === 'ips'" (click)="cambiarVista('ips')">
+        <span class="material-icons">block</span> IP bloqueadas
+      </button>
+    </div>
+
+    <!-- ===== PANEL ===== -->
+    <div class="siem-panel" *ngIf="vista() === 'panel'">
+
+      <section class="pro-card">
+        <div class="flex-between siem-titulo">
+          <h3 class="text-dark">Eventos normalizados</h3>
+          <span class="text-sm text-muted">{{ totalEventos() }} eventos</span>
+        </div>
+        <div class="search-wrapper siem-busqueda">
+          <span class="material-icons search-icon">search</span>
+          <input type="text" class="pro-input" placeholder="Buscar cuenta, IP, dominio, acción..." aria-label="Buscar eventos"
+                 [ngModel]="busqueda()" (ngModelChange)="buscar($event)">
+        </div>
+        <div class="siem-chips">
+          <button type="button" class="siem-chip" [class.activo]="fuente() === ''" (click)="filtrarFuente('')">Todas</button>
+          <button type="button" class="siem-chip" *ngFor="let f of fuentes()" [class.activo]="fuente() === f.codigo"
+                  (click)="filtrarFuente(f.codigo)" [title]="f.descripcion">
+            <span class="material-icons">{{ f.icono }}</span> {{ f.nombre }}
+          </button>
+        </div>
+
+        <div class="table-responsive" *ngIf="eventos().length">
+          <table class="table-custom siem-tabla">
+            <thead>
+            <tr><th>Fecha</th><th>Fuente</th><th>Cuenta</th><th>Evento</th><th>Origen</th></tr>
+            </thead>
+            <tbody>
+            <tr *ngFor="let e of eventos()" class="hover-row">
+              <td class="text-muted siem-fecha">{{ fecha(e.fechaHora) }}</td>
+              <td><span class="badge-db-user siem-fuente"><span class="material-icons text-xs">{{ e.icono }}</span>{{ e.fuenteNombre }}</span></td>
+              <td>
+                <span class="font-medium">{{ e.cuenta || '—' }}</span>
+                <small class="text-muted d-block" *ngIf="e.rol">{{ e.rol }}</small>
+              </td>
+              <td>
+                <span class="font-medium">{{ e.accion }}</span>
+                <span class="badge siem-resultado" *ngIf="e.resultado" [ngClass]="claseResultado(e.resultado)">{{ e.resultado }}</span>
+                <small class="text-muted d-block siem-detalle" *ngIf="e.detalle" [title]="e.detalle">{{ e.detalle }}</small>
+              </td>
+              <td>
+                <span class="siem-mono">{{ e.ip || e.host || '—' }}</span>
+                <small class="text-muted d-block" *ngIf="e.ubicacion">{{ e.ubicacion }}</small>
+              </td>
+            </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="empty-state-pro" *ngIf="!eventos().length && !cargando()">
+          <div class="empty-icon bg-gray-100 text-gray-400"><span class="material-icons">search_off</span></div>
+          <h4>Sin eventos</h4>
+          <p>No hay eventos con estos filtros.</p>
+        </div>
+        <div class="loading-state-pro" *ngIf="!eventos().length && cargando()">
+          <span class="material-icons icon-spin text-indigo">sync</span><p>Cargando eventos...</p>
+        </div>
+
+        <div class="pagination flex-center gap-2 mt-4" *ngIf="totalPaginas() > 1">
+          <button type="button" class="btn-icon-text btn-light" (click)="irPagina(pagina() - 1)" [disabled]="pagina() === 1" title="Anterior">
+            <span class="material-icons">chevron_left</span>
+          </button>
+          <span class="text-sm font-medium">Página {{ pagina() }} de {{ totalPaginas() }}</span>
+          <button type="button" class="btn-icon-text btn-light" (click)="irPagina(pagina() + 1)" [disabled]="pagina() >= totalPaginas()" title="Siguiente">
+            <span class="material-icons">chevron_right</span>
+          </button>
+        </div>
+      </section>
+
+      <section class="pro-card">
+        <div class="flex-between siem-titulo">
+          <h3 class="text-dark">Alertas</h3>
+          <div class="siem-modos">
+            <button type="button" class="siem-chip" [class.activo]="soloAbiertas()" (click)="soloAbiertas.set(true)">Abiertas ({{ abiertas() }})</button>
+            <button type="button" class="siem-chip" [class.activo]="!soloAbiertas()" (click)="soloAbiertas.set(false)">Todas ({{ alertas().length }})</button>
+          </div>
+        </div>
+
+        <div class="siem-alertas">
+          <button type="button" class="siem-alerta" *ngFor="let a of alertasVisibles()" [attr.data-sev]="a.severidad"
+                  [class.decidida]="a.estado !== 'ABIERTA'" (click)="abrirAlerta(a)">
+            <span class="siem-alerta-cab">
+              <span class="badge siem-sev" [attr.data-sev]="a.severidad">{{ textoSeveridad(a.severidad) }}</span>
+              <span class="text-muted text-xs">{{ fecha(a.fechaUltimoEvento) }}</span>
+            </span>
+            <span class="siem-alerta-nombre">{{ a.regla }} · {{ a.reglaNombre }}</span>
+            <span class="siem-alerta-entidad">{{ a.entidad }}</span>
+            <span class="siem-alerta-cab text-xs text-muted">
+              <span>{{ a.totalEventos }} {{ a.totalEventos === 1 ? 'evento' : 'eventos' }}</span>
+              <span class="badge" *ngIf="a.estado !== 'ABIERTA'" [ngClass]="a.estado === 'INCIDENTE' ? 'badge-error' : 'badge-gray'">{{ textoEstadoAlerta(a) }}</span>
+            </span>
+          </button>
+        </div>
+
+        <div class="empty-state-pro" *ngIf="!alertasVisibles().length">
+          <div class="empty-icon siem-verde"><span class="material-icons">verified_user</span></div>
+          <h4>{{ soloAbiertas() ? 'Sin alertas pendientes' : 'Sin alertas' }}</h4>
+          <p>El motor sigue correlacionando los eventos.</p>
+        </div>
+      </section>
+    </div>
+
+    <!-- ===== INCIDENTES ===== -->
+    <div class="pro-card" *ngIf="vista() === 'incidentes'">
+      <div class="flex-between siem-titulo"><h3 class="text-dark">Incidentes de seguridad</h3><span class="text-sm text-muted">{{ incidentes().length }} registros</span></div>
+      <div class="table-responsive" *ngIf="incidentes().length">
+        <table class="table-custom">
+          <thead>
+          <tr><th>Código</th><th>Incidente</th><th>Severidad</th><th>Fase</th><th>Cuenta afectada</th><th>Declarado</th><th class="text-center">Alertas</th><th class="text-center">Acciones</th></tr>
+          </thead>
+          <tbody>
+          <tr *ngFor="let i of incidentes()" class="hover-row">
+            <td class="font-medium siem-nowrap">{{ i.codigo }}</td>
+            <td>{{ i.titulo }}
+              <span class="badge badge-warning" *ngIf="i.datosPersonales" title="Involucra datos personales (LOPDP)">Datos personales</span>
+            </td>
+            <td><span class="badge siem-sev" [attr.data-sev]="i.severidad">{{ textoSeveridad(i.severidad) }}</span></td>
+            <td><span class="badge" [ngClass]="i.estado === 'CERRADO' ? 'badge-gray' : (i.estado === 'ABIERTO' ? 'badge-error' : 'badge-indigo')">{{ textoFase(i.estado) }}</span></td>
+            <td>{{ i.cuentaAfectada || '—' }}</td>
+            <td class="text-muted">{{ fecha(i.fechaDeclaracion) }}<small class="d-block">{{ i.declaradoPor }}</small></td>
+            <td class="text-center">{{ i.totalAlertas }}</td>
+            <td class="text-center">
+              <button type="button" class="btn-action-pill btn-indigo-outline" (click)="abrirIncidente(i.idIncidente)">
+                <span class="material-icons">visibility</span> Gestionar
+              </button>
+            </td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="empty-state-pro" *ngIf="!incidentes().length">
+        <div class="empty-icon siem-verde"><span class="material-icons">verified_user</span></div>
+        <h4>Sin incidentes</h4>
+        <p>Cuando declares un incidente desde una alerta aparecerá aquí.</p>
+      </div>
+    </div>
+
+    <!-- ===== REGLAS ===== -->
+    <div class="pro-card" *ngIf="vista() === 'reglas'">
+      <div class="flex-between siem-titulo">
+        <h3 class="text-dark">Reglas de correlación</h3>
+        <span class="text-sm text-muted">{{ simulando() ? 'Los cambios solo afectan a este turno.' : (esAdmin ? 'Los cambios aplican de inmediato a la detección real.' : 'Solo el Administrador puede cambiarlas.') }}</span>
+      </div>
+      <div class="siem-reglas">
+        <article class="siem-regla" *ngFor="let r of reglas()" [class.inactiva]="!r.activa">
+          <div class="flex-between">
+            <span class="siem-regla-nombre"><span class="badge-db-user">{{ r.codigo }}</span> {{ r.nombre }}</span>
+            <label class="siem-switch">
+              <input type="checkbox" [(ngModel)]="r.activa" (change)="guardarRegla(r)" [disabled]="!puedeConfigurar()" [attr.aria-label]="'Activar regla ' + r.codigo">
+              <span></span>
+            </label>
+          </div>
+          <p class="text-sm text-muted siem-sin-margen">{{ r.descripcion }}</p>
+          <div class="siem-regla-pie">
+            <span class="badge siem-sev" [attr.data-sev]="r.severidad">{{ textoSeveridad(r.severidad) }}</span>
+            <span class="text-xs text-muted">{{ r.totalAlertas }} {{ r.totalAlertas === 1 ? 'alerta' : 'alertas' }}</span>
+          </div>
+          <div *ngIf="r.umbral !== null">
+            <div class="flex-between text-sm"><span class="text-muted">{{ r.umbralEtiqueta }}</span><strong>{{ r.umbral }}</strong></div>
+            <input type="range" class="siem-rango" [min]="r.umbralMin" [max]="r.umbralMax" [step]="r.umbralPaso" [(ngModel)]="r.umbral"
+                   (change)="guardarRegla(r)" [disabled]="!puedeConfigurar() || !r.activa" [attr.aria-label]="r.umbralEtiqueta">
+          </div>
+          <label class="siem-excepcion" *ngIf="r.excepcionEtiqueta">
+            <input type="checkbox" [(ngModel)]="r.excepcionActiva" (change)="guardarRegla(r)" [disabled]="!puedeConfigurar() || !r.activa">
+            {{ r.excepcionEtiqueta }}
+          </label>
+          <small class="text-muted" *ngIf="!simulando() && r.fechaModificacion">Modificada por {{ r.modificadoPor || 'administrador' }} el {{ fecha(r.fechaModificacion) }}</small>
+        </article>
+      </div>
+    </div>
+
+    <!-- ===== INDICADORES DE COMPROMISO ===== -->
+    <div class="pro-card" *ngIf="vista() === 'indicadores'">
+      <div class="flex-between siem-titulo"><h3 class="text-dark">Indicadores de compromiso (IoC)</h3><span class="text-sm text-muted">La regla R5 alerta cuando un evento coincide.</span></div>
+
+      <form class="siem-form" *ngIf="!simulando() && esAdmin" (ngSubmit)="agregarIndicador()">
+        <select class="pro-select" name="tipo" aria-label="Tipo" [(ngModel)]="nuevoIoc.tipo">
+          <option value="DOMINIO">Dominio</option><option value="IP">IP</option><option value="CUENTA">Cuenta</option>
+        </select>
+        <input class="pro-input" name="valor" maxlength="150" [(ngModel)]="nuevoIoc.valor" aria-label="Valor"
+               [placeholder]="nuevoIoc.tipo === 'IP' ? '203.0.113.80' : (nuevoIoc.tipo === 'DOMINIO' ? 'correo-falso.com' : 'usuario@dominio.com')">
+        <input class="pro-input" name="origen" maxlength="150" [(ngModel)]="nuevoIoc.origen" placeholder="Origen (CSIRT, EcuCERT...)" aria-label="Origen">
+        <input class="pro-input" name="descripcion" maxlength="300" [(ngModel)]="nuevoIoc.descripcion" placeholder="Descripción (opcional)" aria-label="Descripción">
+        <button type="submit" class="btn-icon-text btn-primary" [disabled]="procesando() || !nuevoIoc.valor.trim() || !nuevoIoc.origen.trim()">
+          <span class="material-icons">add</span> Agregar
+        </button>
+      </form>
+
+      <div class="table-responsive" *ngIf="indicadores().length">
+        <table class="table-custom">
+          <thead><tr><th>Tipo</th><th>Valor</th><th>Origen</th><th>Registrado</th><th class="text-center">Coincidencias</th><th class="text-center">Estado</th><th class="text-center" *ngIf="!simulando() && esAdmin">Acciones</th></tr></thead>
+          <tbody>
+          <tr *ngFor="let i of indicadores()" class="hover-row">
+            <td><span class="badge badge-indigo">{{ i.tipo }}</span></td>
+            <td><span class="siem-mono">{{ i.valor }}</span><small class="text-muted d-block" *ngIf="i.descripcion">{{ i.descripcion }}</small></td>
+            <td>{{ i.origen }}</td>
+            <td class="text-muted">{{ fecha(i.fechaRegistro) }}<small class="d-block" *ngIf="i.registradoPor">{{ i.registradoPor }}</small></td>
+            <td class="text-center"><span class="badge" [ngClass]="i.coincidencias ? 'badge-error' : 'badge-gray'">{{ i.coincidencias }}</span></td>
+            <td class="text-center"><span class="badge" [ngClass]="i.activo ? 'badge-success' : 'badge-gray'">{{ i.activo ? 'Activo' : 'Inactivo' }}</span></td>
+            <td class="text-center siem-nowrap" *ngIf="!simulando() && esAdmin">
+              <button type="button" class="btn-action-pill btn-indigo-outline" (click)="alternarIndicador(i)" [disabled]="procesando()">{{ i.activo ? 'Desactivar' : 'Activar' }}</button>
+              <button type="button" class="btn-action-pill btn-danger-outline" (click)="eliminarIndicador(i)" [disabled]="procesando()" title="Eliminar"><span class="material-icons">delete</span></button>
+            </td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="empty-state-pro" *ngIf="!indicadores().length">
+        <div class="empty-icon bg-gray-100 text-gray-400"><span class="material-icons">fingerprint</span></div>
+        <h4>Sin indicadores</h4>
+        <p>{{ simulando() ? 'Llegarán con los avisos del CSIRT durante el turno.' : 'Registra IP, dominios o cuentas reportadas como maliciosas.' }}</p>
+      </div>
+    </div>
+
+    <!-- ===== IP BLOQUEADAS ===== -->
+    <div class="pro-card" *ngIf="vista() === 'ips' && !simulando()">
+      <div class="flex-between siem-titulo"><h3 class="text-dark">IP bloqueadas</h3><span class="text-sm text-muted">Estas direcciones no pueden usar el sistema.</span></div>
+      <form class="siem-form" *ngIf="esAdmin" (ngSubmit)="bloquearIp()">
+        <input class="pro-input" name="ip" maxlength="45" [(ngModel)]="nuevaIp.ip" placeholder="Dirección IP" aria-label="Dirección IP">
+        <input class="pro-input" name="motivo" maxlength="250" [(ngModel)]="nuevaIp.motivo" placeholder="Motivo del bloqueo" aria-label="Motivo">
+        <select class="pro-select" name="horas" aria-label="Duración" [(ngModel)]="nuevaIp.horas">
+          <option [ngValue]="1">1 hora</option><option [ngValue]="24">24 horas</option><option [ngValue]="168">7 días</option><option [ngValue]="0">Sin vencimiento</option>
+        </select>
+        <button type="submit" class="btn-icon-text btn-primary" [disabled]="procesando() || !nuevaIp.ip.trim() || !nuevaIp.motivo.trim()">
+          <span class="material-icons">block</span> Bloquear
+        </button>
+      </form>
+      <div class="table-responsive" *ngIf="ips().length">
+        <table class="table-custom">
+          <thead><tr><th>IP</th><th>Motivo</th><th>Bloqueada</th><th>Vence</th><th>Responsable</th><th class="text-center" *ngIf="esAdmin">Acciones</th></tr></thead>
+          <tbody>
+          <tr *ngFor="let b of ips()" class="hover-row">
+            <td><span class="badge-ip siem-mono">{{ b.ip }}</span></td>
+            <td>{{ b.motivo }}</td>
+            <td class="text-muted">{{ fecha(b.fechaBloqueo) }}</td>
+            <td class="text-muted">{{ b.fechaExpira ? fecha(b.fechaExpira) : 'Sin vencimiento' }}</td>
+            <td>{{ b.usuario || '—' }}</td>
+            <td class="text-center" *ngIf="esAdmin">
+              <button type="button" class="btn-action-pill btn-success-outline" (click)="desbloquearIp(b)" [disabled]="procesando()"><span class="material-icons">lock_open</span> Desbloquear</button>
+            </td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="empty-state-pro" *ngIf="!ips().length">
+        <div class="empty-icon bg-gray-100 text-gray-400"><span class="material-icons">block</span></div>
+        <h4>Sin bloqueos activos</h4>
+        <p>También puedes bloquear una IP desde un incidente.</p>
+      </div>
+    </div>
+  </ng-container>
+</div>
+
+<!-- ===== MODAL: TRIAJE DE ALERTA ===== -->
+<div class="modal-overlay" *ngIf="alerta() as a" (click)="alerta.set(null)">
+  <div class="modal-pro large fade-in" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+    <div class="modal-header-pro border-bottom">
+      <div>
+        <span class="badge siem-sev" [attr.data-sev]="a.severidad">{{ textoSeveridad(a.severidad) }}</span>
+        <h2 class="text-indigo-dark siem-sin-margen">{{ a.regla }} · {{ a.reglaNombre }}</h2>
+        <p class="text-muted text-sm siem-sin-margen">{{ a.entidad }} — detectada {{ fecha(a.fechaDeteccion) }}</p>
+      </div>
+      <button type="button" class="btn-close-pro" (click)="alerta.set(null)" title="Cerrar"><span class="material-icons">close</span></button>
+    </div>
+
+    <div class="modal-body-pro">
+      <div class="siem-aviso" *ngIf="a.retroalimentacion as f" [class.bien]="f.correcta" [class.mal]="!f.correcta">
+        <span class="material-icons">{{ f.correcta ? 'check_circle' : 'cancel' }}</span>
+        <div><strong>{{ f.titulo }}</strong> {{ f.nota }}</div>
+      </div>
+      <p class="text-sm siem-sin-margen">{{ a.descripcion }}</p>
+
+      <div class="siem-aviso ambar" *ngIf="a.datosPersonales">
+        <span class="material-icons">privacy_tip</span>
+        <div>Involucra <strong>datos personales</strong>. Si es un incidente, notifica al delegado de protección de datos (LOPDP).</div>
+      </div>
+
+      <div class="siem-ficha" *ngIf="a.usuarioAfectado as u">
+        <span class="material-icons">account_circle</span>
+        <div>
+          <strong>{{ u.nombre }}</strong>&ngsp;<span class="text-muted">{{ u.correo }}</span>
+          <div class="text-sm text-muted">{{ u.rol }} · Estado: {{ u.estado || 'Pendiente' }} · {{ u.sesionesActivas }} {{ u.sesionesActivas === 1 ? 'sesión activa' : 'sesiones activas' }}</div>
+        </div>
+      </div>
+
+      <h4 class="text-dark siem-sub">Evidencia ({{ a.eventos.length }})</h4>
+      <div class="table-responsive siem-evidencia">
+        <table class="table-custom siem-tabla">
+          <thead><tr><th>Fecha</th><th>Fuente</th><th>Cuenta</th><th>Evento</th><th>Origen</th></tr></thead>
+          <tbody>
+          <tr *ngFor="let e of a.eventos">
+            <td class="text-muted siem-fecha">{{ fecha(e.fechaHora) }}</td>
+            <td>{{ e.fuenteNombre }}</td>
+            <td>{{ e.cuenta || '—' }}<small class="text-muted d-block" *ngIf="e.rol">{{ e.rol }}</small></td>
+            <td>{{ e.accion }} <span class="badge siem-resultado" *ngIf="e.resultado" [ngClass]="claseResultado(e.resultado)">{{ e.resultado }}</span>
+              <small class="text-muted d-block" *ngIf="e.detalle">{{ e.detalle }}</small></td>
+            <td><span class="siem-mono">{{ e.ip || '—' }}</span><small class="text-muted d-block" *ngIf="e.ubicacion">{{ e.ubicacion }}</small></td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <ng-container *ngIf="a.estado === 'ABIERTA'">
+        <h4 class="text-dark siem-sub">Preguntas de triaje</h4>
+        <ul class="siem-preguntas"><li *ngFor="let p of a.preguntas"><span class="material-icons text-sm text-indigo">help_outline</span>{{ p }}</li></ul>
+
+        <label class="siem-etiqueta" for="siem-notas">Notas del analista</label>
+        <textarea id="siem-notas" class="pro-input siem-area" rows="2" maxlength="2000" [(ngModel)]="notas" placeholder="Qué revisaste y por qué decides así"></textarea>
+
+        <div class="siem-decision">
+          <div>
+            <label class="siem-etiqueta" for="siem-motivo">Cerrar sin incidente</label>
+            <select id="siem-motivo" class="pro-select" [(ngModel)]="motivo"><option *ngFor="let m of motivos" [value]="m.valor">{{ m.texto }}</option></select>
+            <button type="button" class="btn-icon-text btn-light" (click)="decidir('CERRADA')" [disabled]="procesando()">
+              <span class="material-icons">check</span> Cerrar alerta
+            </button>
+          </div>
+          <div>
+            <label class="siem-etiqueta" for="siem-inc">Elevar a incidente</label>
+            <select id="siem-inc" class="pro-select" [(ngModel)]="incidenteDestino">
+              <option [ngValue]="null">Crear un incidente nuevo</option>
+              <option *ngFor="let i of incidentesAbiertos()" [ngValue]="i.idIncidente">{{ i.codigo }} · {{ i.titulo }}</option>
+            </select>
+            <button type="button" class="btn-icon-text siem-btn-rojo" (click)="decidir('INCIDENTE')" [disabled]="procesando()">
+              <span class="material-icons">gpp_maybe</span> Declarar incidente
+            </button>
+          </div>
+        </div>
+      </ng-container>
+
+      <div class="siem-ficha" *ngIf="a.estado !== 'ABIERTA'">
+        <span class="material-icons">{{ a.estado === 'INCIDENTE' ? 'gpp_maybe' : 'task_alt' }}</span>
+        <div>
+          <strong>{{ textoEstadoAlerta(a) }}</strong>
+          <div class="text-sm text-muted">Decidida por {{ a.analista || '—' }} el {{ fecha(a.fechaDecision) }}</div>
+          <div class="text-sm" *ngIf="a.notas">{{ a.notas }}</div>
+        </div>
+        <button type="button" class="btn-action-pill btn-indigo-outline siem-derecha" *ngIf="a.estado === 'INCIDENTE'" (click)="verIncidenteDeAlerta()">Ver incidente</button>
+        <button type="button" class="btn-action-pill btn-indigo-outline siem-derecha" *ngIf="a.estado === 'CERRADA' && !simulando()" (click)="reabrir()" [disabled]="procesando()">Reabrir</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MODAL: INCIDENTE ===== -->
+<div class="modal-overlay" *ngIf="incidente() as i" (click)="incidente.set(null)">
+  <div class="modal-pro large fade-in" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+    <div class="modal-header-pro border-bottom">
+      <div>
+        <span class="badge siem-sev" [attr.data-sev]="i.severidad">{{ textoSeveridad(i.severidad) }}</span>
+        <h2 class="text-indigo-dark siem-sin-margen">{{ i.codigo }} · {{ i.titulo }}</h2>
+        <p class="text-muted text-sm siem-sin-margen">Declarado por {{ i.declaradoPor || '—' }} el {{ fecha(i.fechaDeclaracion) }}</p>
+      </div>
+      <button type="button" class="btn-close-pro" (click)="incidente.set(null)" title="Cerrar"><span class="material-icons">close</span></button>
+    </div>
+
+    <div class="modal-body-pro">
+      <ol class="siem-fases">
+        <li *ngFor="let f of fases; let n = index" [class.hecha]="n < indiceFase(i.estado)" [class.actual]="n === indiceFase(i.estado)">
+          <span>{{ n + 1 }}</span>{{ textoFase(f) }}
+        </li>
+      </ol>
+
+      <div class="siem-aviso ambar" *ngIf="i.datosPersonales">
+        <span class="material-icons">privacy_tip</span>
+        <div>Datos personales involucrados: documenta la notificación al delegado de protección de datos (LOPDP).</div>
+      </div>
+      <p class="text-sm siem-sin-margen" *ngIf="i.descripcion">{{ i.descripcion }}</p>
+      <div class="siem-ficha" *ngIf="i.cuentaAfectada">
+        <span class="material-icons">account_circle</span>
+        <div><strong>{{ i.cuentaAfectada }}</strong><div class="text-sm text-muted">Estado de la cuenta: {{ i.estadoCuenta || 'Pendiente' }}</div></div>
+      </div>
+
+      <ng-container *ngIf="i.estado !== 'CERRADO'">
+        <h4 class="text-dark siem-sub">Respuesta</h4>
+        <p class="text-sm text-muted siem-sin-margen" *ngIf="i.idTurno !== null">Simulación: estas acciones solo se documentan.</p>
+        <p class="text-sm text-muted siem-sin-margen" *ngIf="i.idTurno === null && !esAdmin">La contención la ejecuta el Administrador. Tú puedes documentar y avanzar fases.</p>
+        <div class="siem-acciones" *ngIf="i.idTurno !== null || esAdmin">
+          <button type="button" class="btn-action-pill btn-danger-outline" (click)="responder('CERRAR_SESIONES')" [disabled]="procesando() || (i.idTurno === null && !i.idUsuarioAfectado)">
+            <span class="material-icons">logout</span> Cerrar sesiones
+          </button>
+          <button type="button" class="btn-action-pill btn-danger-outline" *ngIf="i.estadoCuenta !== 'Bloqueado'" (click)="responder('SUSPENDER_CUENTA')" [disabled]="procesando() || (i.idTurno === null && !i.idUsuarioAfectado)">
+            <span class="material-icons">person_off</span> Suspender cuenta
+          </button>
+          <button type="button" class="btn-action-pill btn-success-outline" *ngIf="i.estadoCuenta === 'Bloqueado'" (click)="responder('REACTIVAR_CUENTA')" [disabled]="procesando()">
+            <span class="material-icons">person</span> Reactivar cuenta
+          </button>
+          <span class="siem-ip" *ngIf="i.ips.length">
+            <select class="pro-select" aria-label="IP" [(ngModel)]="ipIncidente"><option *ngFor="let ip of i.ips" [value]="ip">{{ ip }}</option></select>
+            <button type="button" class="btn-action-pill btn-danger-outline" (click)="responder('BLOQUEAR_IP')" [disabled]="procesando()"><span class="material-icons">block</span> Bloquear IP</button>
+          </span>
+        </div>
+
+        <label class="siem-etiqueta" for="siem-nota-inc">{{ siguienteFase(i) === 'CERRADO' ? 'Lecciones aprendidas (obligatorio para cerrar)' : 'Nota para la bitácora' }}</label>
+        <textarea id="siem-nota-inc" class="pro-input siem-area" rows="2" maxlength="1000" [(ngModel)]="notaIncidente"></textarea>
+        <div class="siem-acciones">
+          <button type="button" class="btn-icon-text btn-light" (click)="agregarNota()" [disabled]="procesando() || !notaIncidente.trim()"><span class="material-icons">note_add</span> Agregar nota</button>
+          <button type="button" class="btn-icon-text btn-primary" *ngIf="siguienteFase(i) as f" (click)="avanzarFase()" [disabled]="procesando()"><span class="material-icons">arrow_forward</span> {{ accionFase(f) }}</button>
+        </div>
+      </ng-container>
+
+      <div class="siem-aviso bien" *ngIf="i.estado === 'CERRADO' && i.lecciones">
+        <span class="material-icons">lightbulb</span><div><strong>Lecciones aprendidas.</strong> {{ i.lecciones }}</div>
+      </div>
+
+      <h4 class="text-dark siem-sub">Alertas asociadas</h4>
+      <div class="siem-ficha" *ngFor="let a of i.alertas">
+        <span class="badge siem-sev" [attr.data-sev]="a.severidad">{{ textoSeveridad(a.severidad) }}</span>
+        <div><strong>{{ a.regla }} · {{ a.reglaNombre }}</strong><div class="text-sm text-muted">{{ a.entidad }} — {{ fecha(a.fechaDeteccion) }}</div></div>
+      </div>
+
+      <h4 class="text-dark siem-sub">Bitácora</h4>
+      <ul class="siem-bitacora">
+        <li *ngFor="let b of i.bitacora">
+          <span class="text-muted text-xs siem-nowrap">{{ fecha(b.fechaHora) }}</span>
+          <div><strong>{{ b.accion }}</strong>&ngsp;<span class="badge badge-gray">{{ textoFase(b.fase) }}</span>
+            <div class="text-sm" *ngIf="b.detalle">{{ b.detalle }}</div>
+            <small class="text-muted">{{ b.usuario }}</small></div>
+        </li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MODAL: INFORME ===== -->
+<div class="modal-overlay" *ngIf="informe() as inf" (click)="informe.set(null)">
+  <div class="modal-pro large fade-in" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+    <div class="modal-header-pro border-bottom">
+      <div>
+        <h2 class="text-indigo-dark siem-sin-margen">Informe de seguridad</h2>
+        <p class="text-muted text-sm siem-sin-margen">{{ tituloInforme() }}</p>
+      </div>
+      <div class="siem-acciones">
+        <button type="button" class="btn-icon-text btn-primary" (click)="exportarInforme()"><span class="material-icons">picture_as_pdf</span> PDF</button>
+        <button type="button" class="btn-close-pro" (click)="informe.set(null)" title="Cerrar"><span class="material-icons">close</span></button>
+      </div>
+    </div>
+    <div class="modal-body-pro">
+      <div class="siem-kpis siem-kpis-modal">
+        <div class="siem-kpi"><div><p>Eventos</p><strong>{{ inf.resumen.eventos }}</strong></div></div>
+        <div class="siem-kpi"><div><p>Alertas</p><strong>{{ inf.resumen.alertas }}</strong></div></div>
+        <div class="siem-kpi"><div><p>Incidentes</p><strong>{{ inf.resumen.incidentes }}</strong></div></div>
+        <div class="siem-kpi"><div><p>MTTD</p><strong>{{ minutos(inf.resumen.mttdMin) }}</strong></div></div>
+        <div class="siem-kpi"><div><p>Falsos positivos</p><strong>{{ inf.resumen.falsosPositivos }}</strong></div></div>
+        <div class="siem-kpi" *ngIf="simulando()"><div><p>Triaje correcto</p><strong>{{ inf.resumen.correctas }} / {{ inf.resumen.decididas }}</strong></div></div>
+      </div>
+
+      <h4 class="text-dark siem-sub">Resultados por regla</h4>
+      <div class="table-responsive">
+        <table class="table-custom siem-tabla">
+          <thead><tr><th>Regla</th><th>Severidad</th><th class="text-center">Alertas</th><th class="text-center">Incidentes</th><th class="text-center">Cerradas</th><th class="text-center">Abiertas</th></tr></thead>
+          <tbody>
+          <tr *ngFor="let p of inf.porRegla" [class.siem-tenue]="!p.alertas">
+            <td><strong>{{ p.codigo }}</strong> {{ p.nombre }}</td>
+            <td><span class="badge siem-sev" [attr.data-sev]="p.severidad">{{ textoSeveridad(p.severidad) }}</span></td>
+            <td class="text-center">{{ p.alertas }}</td><td class="text-center">{{ p.incidentes }}</td><td class="text-center">{{ p.cerradas }}</td><td class="text-center">{{ p.abiertas }}</td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h4 class="text-dark siem-sub">Eventos por fuente</h4>
+      <div class="siem-chips">
+        <span class="badge-db-user" *ngFor="let f of inf.porFuente"><span class="material-icons text-xs">{{ f.icono }}</span>{{ f.nombre }}: <strong>{{ f.eventos }}</strong></span>
+      </div>
+
+      <ng-container *ngIf="inf.sinAlerta.length">
+        <h4 class="text-dark siem-sub">Actividad maliciosa sin alerta</h4>
+        <div class="siem-aviso mal" *ngFor="let e of inf.sinAlerta">
+          <span class="material-icons">visibility_off</span><div><strong>{{ hora(e.fechaHora) }} · {{ e.accion }}</strong> {{ e.cuenta }} {{ e.detalle }}</div>
+        </div>
+      </ng-container>
+
+      <h4 class="text-dark siem-sub">Lecciones y ajustes recomendados</h4>
+      <ul class="siem-preguntas"><li *ngFor="let l of inf.lecciones"><span class="material-icons text-sm text-indigo">lightbulb</span>{{ l }}</li></ul>
+    </div>
+  </div>
+</div>

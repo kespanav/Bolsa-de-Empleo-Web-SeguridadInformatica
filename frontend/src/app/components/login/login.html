@@ -1,0 +1,137 @@
+<div class="login-wrapper">
+  <div class="panel-izquierdo">
+    <div class="overlay-azul"></div>
+    <div class="overlay-gradiente-azul"></div>
+
+    <div class="contenido-lateral">
+      <div class="marca">
+        <div class="logo-escudo">U</div>
+        <div class="textos-marca">
+          <span class="titulo-marca">Bolsa de Empleo</span>
+          <span class="subtitulo-marca">Univ. Técnica Estatal de Quevedo</span>
+        </div>
+      </div>
+
+      <div class="hero-principal">
+        <h2 class="hero-titulo">Impulsa tu carrera<br>con el respaldo de<br>tu Alma Máter</h2>
+
+        <ul class="lista-beneficios-grande">
+          <li>
+            <span class="material-icons icono-check-grande">check_circle</span>
+            <span>Conecta con empresas aliadas a la universidad</span>
+          </li>
+          <li>
+            <span class="material-icons icono-check-grande">check_circle</span>
+            <span>Proceso de postulación rápido y respaldado</span>
+          </li>
+          <li>
+            <span class="material-icons icono-check-grande">check_circle</span>
+            <span>Oportunidades alineadas a tu perfil académico</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel-derecho">
+    <div class="formulario-container">
+
+      <div class="marca-mobile">
+        <div class="logo-escudo-mobile">U</div>
+        <div class="textos-marca-mobile">
+          <span class="titulo-marca-mobile">Bolsa de Empleo</span>
+          <span class="subtitulo-marca-mobile">Univ. Técnica Estatal de Quevedo</span>
+        </div>
+      </div>
+
+      <div class="cabecera-form">
+        <div class="etiqueta-top">
+          <span>Portal de Empleo Institucional</span>
+        </div>
+        <h1 class="titulo-form">Iniciar sesión</h1>
+        <p class="subtitulo-form">Ingresa tus credenciales para continuar.</p>
+      </div>
+
+      <div *ngIf="errorMsg" class="alerta-error">
+        <span class="material-icons">warning</span> {{ errorMsg }}
+      </div>
+
+      <form (ngSubmit)="onLogin()" #loginForm="ngForm" class="grid-form">
+        <div class="form-group">
+          <label>Correo Electrónico</label>
+          <div class="input-icon-wrapper">
+            <span class="material-icons icono-input">mail</span>
+            <input type="email" name="correo" [(ngModel)]="correo" #email="ngModel" placeholder="tu@email.com" class="input-moderno con-icono" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Contraseña</label>
+          <div class="input-icon-wrapper">
+            <span class="material-icons icono-input">lock</span>
+            <input [type]="verPassword ? 'text' : 'password'" name="contrasena" [(ngModel)]="contrasena" placeholder="••••••••" class="input-moderno con-icono con-toggle" required>
+            <button type="button" class="btn-toggle-password" (click)="togglePassword()">
+              <span class="material-icons">{{ verPassword ? 'visibility_off' : 'visibility' }}</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="opciones-login">
+          <label class="checkbox-label">
+            <input type="checkbox" class="checkbox-moderno">
+            <span>Recordarme</span>
+          </label>
+          <a href="#" class="enlace-olvido">¿Olvidaste tu contraseña?</a>
+        </div>
+
+        <button type="submit" class="btn-login" [disabled]="!loginForm.form.valid || isLoading">
+          <span *ngIf="!isLoading">Iniciar Sesión <span class="material-icons">arrow_forward</span></span>
+          <span *ngIf="isLoading" class="spinner-container">
+            <span class="material-icons spinner">sync</span> Cargando...
+          </span>
+        </button>
+
+        <div class="divisor-google">
+          <span class="linea"></span>
+          <span class="texto">o accede con</span>
+          <span class="linea"></span>
+        </div>
+
+        <div class="google-boton-contenedor">
+          <asl-google-signin-button
+            type="standard"
+            size="large"
+            text="signin_with"
+            shape="pill"
+            theme="outline">
+          </asl-google-signin-button>
+        </div>
+      </form>
+
+      <div class="registro-opciones">
+        <div class="divisor-texto">
+          <hr>
+          <span>¿No tienes cuenta? Regístrate</span>
+          <hr>
+        </div>
+        <div class="botones-registro">
+          <button type="button" class="btn-opcion-registro postulante" routerLink="/registro-candidato">
+            <div class="icono-opcion"><span class="material-icons">person</span></div>
+            <div class="textos-opcion">
+              <span class="titulo-opcion">Soy Postulante</span>
+              <span class="subtitulo-opcion">Busco empleo</span>
+            </div>
+          </button>
+          <button type="button" class="btn-opcion-registro empresa" routerLink="/registro-empresa">
+            <div class="icono-opcion"><span class="material-icons">business</span></div>
+            <div class="textos-opcion">
+              <span class="titulo-opcion">Soy Empresa</span>
+              <span class="subtitulo-opcion">Busco talento</span>
+            </div>
+          </button>
+        </div>
+      </div>
+      <p class="pie-pagina">🔒 Portal Institucional · UTEQ © 2025</p>
+    </div>
+  </div>
+</div>

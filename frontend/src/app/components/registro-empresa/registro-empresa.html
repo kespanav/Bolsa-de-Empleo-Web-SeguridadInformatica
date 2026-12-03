@@ -1,0 +1,141 @@
+<div class="registro-wrapper">
+  <div class="panel-izquierdo">
+    <div class="overlay-morado"></div>
+    <div class="overlay-gradiente-morado"></div>
+
+    <div class="contenido-lateral">
+      <div class="marca">
+        <div class="logo-escudo">U</div>
+        <div class="textos-marca">
+          <span class="titulo-marca">Bolsa de Empleo</span>
+          <span class="subtitulo-marca">Univ. Técnica Estatal de Quevedo</span>
+        </div>
+      </div>
+
+      <div class="hero-section">
+        <div class="badge-oficial">
+          <span class="material-icons icono-pequeno">trending_up</span>
+          <span>+320 empresas registradas</span>
+        </div>
+        <h2 class="hero-titulo">Conecta con el<br>mejor talento<br>universitario</h2>
+        <p class="hero-texto">Publica tus ofertas y accede a miles de profesionales formados en la UTEQ, listos para sumarse a tu equipo.</p>
+
+        <ul class="lista-beneficios">
+          <li><span class="emoji-bullet">🎓</span><span>Perfiles verificados de egresados UTEQ</span></li>
+          <li><span class="emoji-bullet">📣</span><span>Publica ofertas en minutos</span></li>
+          <li><span class="emoji-bullet">📊</span><span>Panel de gestión de postulaciones</span></li>
+          <li><span class="emoji-bullet">⚡</span><span>Proceso de selección más ágil</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel-derecho">
+    <div class="formulario-container">
+
+      <div class="cabecera-form">
+        <div class="etiqueta-top">
+          <div class="punto-morado"></div>
+          <span>Registro de Empresa</span>
+        </div>
+        <h1 class="titulo-form">Crea tu cuenta corporativa</h1>
+        <p class="subtitulo-form">Conecta con talento formado en la UTEQ desde hoy.</p>
+      </div>
+
+      <form (submit)="registrar()" #registroForm="ngForm" class="grid-form">
+
+        <div class="form-group">
+          <label>Nombre de la Empresa</label>
+          <div class="input-icon-wrapper">
+            <span class="material-icons icono-input">domain</span>
+            <input type="text" name="nE" [(ngModel)]="nombreEmpresa" placeholder="Ej: Tech Solutions S.A." class="input-moderno con-icono" required maxlength="150">
+          </div>
+          <small style="color: #ef4444; font-size: 0.8rem; display: block; margin-top: 4px;" *ngIf="nombreEmpresa && !esNombreEmpresaValido()">
+            ⚠️ Debe contener letras (mín. 3 caracteres) y no puede ser solo números.
+          </small>
+        </div>
+
+        <div class="form-row dos-columnas">
+          <div class="form-group">
+            <label>RUC (13 dígitos)</label>
+            <div class="input-icon-wrapper">
+              <span class="material-icons icono-input">receipt_long</span>
+              <input type="text" name="ruc" [(ngModel)]="ruc" placeholder="1792001234001" class="input-moderno con-icono" required maxlength="13">
+            </div>
+            <small style="color: #ef4444; font-size: 0.8rem; display: block; margin-top: 4px;" *ngIf="ruc && !esRucValido()">
+              ⚠️ Ingrese exactamente 13 dígitos numéricos.
+            </small>
+          </div>
+          <div class="form-group">
+            <label>Sitio Web</label>
+            <div class="input-icon-wrapper">
+              <span class="material-icons icono-input">language</span>
+              <input type="url" name="web" [(ngModel)]="sitioWeb" placeholder="https://miempresa.com" class="input-moderno con-icono" maxlength="200">
+            </div>
+            <small style="color: #ef4444; font-size: 0.8rem; display: block; margin-top: 4px;" *ngIf="sitioWeb && !esSitioWebValido()">
+              ⚠️ Formato inválido (ej: www.miempresa.com).
+            </small>
+          </div>
+        </div>
+
+        <div class="form-row dos-columnas">
+          <div class="form-group">
+            <label>Provincia</label>
+            <select name="provincia" [(ngModel)]="idProvinciaSeleccionada" (change)="onProvinciaChange()" class="input-moderno" required>
+              <option value="" disabled selected>Seleccione Provincia</option>
+              <option *ngFor="let p of provincias" [value]="p.idProvincia">{{p.nombreProvincia}}</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Ciudad</label>
+            <select name="ciudad" [(ngModel)]="idCiudad" [disabled]="!idProvinciaSeleccionada" class="input-moderno" required>
+              <option value="" disabled selected>Seleccione Ciudad</option>
+              <option *ngFor="let c of ciudades" [value]="c.idCiudad">{{c.nombreCiudad}}</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Correo Corporativo</label>
+          <div class="input-icon-wrapper">
+            <span class="material-icons icono-input">business_center</span>
+            <input type="email" name="correo" [(ngModel)]="correo" placeholder="rrhh@miempresa.com" class="input-moderno con-icono"
+                   [class.input-invalid]="correo && !esCorreoValido()" required>
+          </div>
+          <small style="color: #ef4444; font-size: 0.8rem; display: block; margin-top: 4px;" *ngIf="correo && !esCorreoValido()">
+            ⚠️ Ingrese un correo electrónico válido (ej: contacto@empresa.com).
+          </small>
+        </div>
+
+        <div class="form-group">
+          <label>Contraseña</label>
+          <div class="input-icon-wrapper">
+            <span class="material-icons icono-input">lock</span>
+            <input type="password" name="pass" [(ngModel)]="contrasena" placeholder="Mínimo 8 caracteres" class="input-moderno con-icono"
+                   [class.input-invalid]="contrasena && !esContrasenaValida()" required minlength="8">
+          </div>
+          <small style="color: #ef4444; font-size: 0.8rem; display: block; margin-top: 4px;" *ngIf="contrasena && !esContrasenaValida()">
+            ⚠️ La contraseña debe tener al menos 8 caracteres.
+          </small>
+        </div>
+
+        <button type="submit" class="btn-registrar" [disabled]="!registroForm.valid || registrando" style="margin-top: 1rem;">
+          <ng-container *ngIf="!registrando">
+            Registrar Empresa <span class="material-icons">arrow_forward</span>
+          </ng-container>
+
+          <ng-container *ngIf="registrando">
+            <i class="fa fa-spinner fa-spin" style="margin-right: 8px;"></i> Creando cuenta...
+          </ng-container>
+        </button>
+
+      </form>
+
+      <div class="enlaces-inferiores">
+        <p>¿Buscas empleo? <a routerLink="/registro-candidato">Regístrate como Candidato</a></p>
+        <p><a routerLink="/login">Volver al Inicio de Sesión</a></p>
+      </div>
+
+    </div>
+  </div>
+</div>

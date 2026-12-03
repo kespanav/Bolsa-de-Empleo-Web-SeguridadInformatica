@@ -1,0 +1,220 @@
+/* ===== CONTENEDOR PRINCIPAL ===== */
+.page-container {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 2rem;
+  font-family: 'Inter', system-ui, sans-serif;
+  color: #0f172a;
+  background-color: transparent;
+}
+
+/* Encabezado */
+.page-header { margin-bottom: 2rem; display: flex; justify-content: space-between; align-items: flex-end; }
+.header-text h1 { font-size: 1.8rem; font-weight: 800; color: #0f172a; display: flex; align-items: center; gap: 12px; margin: 0 0 5px 0; letter-spacing: -0.5px; }
+.header-icon-main { color: #4f46e5; font-size: 2.2rem !important; }
+.page-description { color: #64748b; font-size: 0.95rem; margin: 0; }
+
+/* Textos útiles */
+.text-blue { color: #4f46e5; }
+.text-primary { color: #2563eb; }
+.text-muted { color: #94a3b8; }
+.text-green { color: #16a34a; }
+.text-red { color: #dc2626; }
+.text-center { text-align: center; }
+.mt-3 { margin-top: 1rem; }
+.mb-4 { margin-bottom: 1.5rem; }
+/* Estilo para cuando los botones están deshabilitados */
+button:disabled,
+.btn-registrar:disabled,
+.btn-primary:disabled {
+  background-color: #cbd5e1 !important; /* Color gris apagado */
+  color: #64748b !important; /* Texto gris más oscuro */
+  cursor: not-allowed !important; /* Aparece el ícono de "prohibido" 🚫 */
+  transform: none !important; /* Evita que el botón se mueva al pasar el mouse */
+  box-shadow: none !important; /* Le quita sombras para que se vea "plano" */
+  opacity: 0.7;
+}
+
+/* Evitamos que haga hover cuando está deshabilitado */
+button:disabled:hover,
+.btn-registrar:disabled:hover,
+.btn-primary:disabled:hover {
+  background-color: #cbd5e1 !important;
+  transform: none !important;
+}
+/* Animaciones */
+.fade-in { animation: fadeIn 0.4s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+.slide-up { animation: slideUp 0.3s cubic-bezier(0.165, 0.84, 0.44, 1); }
+@keyframes slideUp { from { opacity: 0; transform: translateY(30px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+
+/* Alertas */
+.alert { padding: 1rem 1.2rem; border-radius: 10px; display: flex; align-items: center; gap: 10px; margin-bottom: 1.5rem; font-weight: 600; font-size: 0.95rem; }
+.alert-success { background: #f0fdf4; color: #166534; border: 1px solid #bbf7d0; }
+.alert-danger { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+
+/* ===== TARJETAS DE ESTADÍSTICAS ===== */
+.stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; margin-bottom: 2rem; }
+.stat-card {
+  background: white; border-radius: 16px; padding: 1.5rem; display: flex; align-items: center; gap: 1.2rem;
+  border: 1px solid #e2e8f0; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.03); transition: transform 0.2s;
+}
+.stat-card:hover { transform: translateY(-3px); box-shadow: 0 10px 15px -3px rgba(0,0,0,0.08); }
+.stat-icon { width: 55px; height: 55px; border-radius: 12px; display: flex; align-items: center; justify-content: center; }
+.stat-icon .material-icons { font-size: 28px; }
+
+/* Colores de estadísticas */
+.stat-card.pendiente .stat-icon { background: #fffbeb; color: #d97706; }
+.stat-card.verificada .stat-icon { background: #f0fdf4; color: #16a34a; }
+.stat-card.rechazada .stat-icon { background: #fef2f2; color: #dc2626; }
+
+.stat-content h4 { color: #64748b; font-size: 0.85rem; font-weight: 700; text-transform: uppercase; margin: 0 0 4px 0; letter-spacing: 0.5px; }
+.stat-number { color: #0f172a; font-size: 2rem; font-weight: 800; margin: 0; line-height: 1; }
+
+/* ===== SECCIÓN DE FILTROS ===== */
+.filter-section {
+  background: white; border-radius: 16px; padding: 1rem; border: 1px solid #e2e8f0;
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem;
+}
+
+.filter-tabs { display: flex; gap: 8px; background: #f1f5f9; padding: 4px; border-radius: 10px; }
+.filter-tab {
+  background: transparent; color: #64748b; border: none; padding: 0.6rem 1.2rem; border-radius: 8px;
+  font-weight: 600; font-size: 0.9rem; cursor: pointer; transition: all 0.2s;
+}
+.filter-tab:hover { color: #0f172a; }
+.filter-tab.active { background: white; color: #4f46e5; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+
+.search-box {
+  display: flex; align-items: center; gap: 8px; background: white; border: 1px solid #cbd5e1;
+  padding: 0.6rem 1rem; border-radius: 10px; min-width: 300px; transition: border-color 0.2s;
+}
+.search-box:focus-within { border-color: #4f46e5; box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1); }
+.search-input { border: none; outline: none; width: 100%; font-size: 0.95rem; color: #0f172a; }
+
+/* ===== LISTA DE EMPRESAS ===== */
+.empresas-list { display: flex; flex-direction: column; gap: 1.2rem; }
+
+.empresa-card {
+  background: white; border-radius: 16px; border: 1px solid #e2e8f0;
+  box-shadow: 0 4px 6px -1px rgba(0,0,0,0.03); overflow: hidden; transition: all 0.2s ease;
+}
+.empresa-card:hover { border-color: #cbd5e1; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.08); transform: translateY(-2px); }
+
+.border-top-pendiente { border-top: 4px solid #f59e0b; }
+
+.empresa-header {
+  padding: 1.2rem 1.5rem; border-bottom: 1px solid #f1f5f9; background: #fafafa;
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;
+}
+
+.empresa-info-principal { display: flex; align-items: center; gap: 15px; }
+.icon-box-company { width: 45px; height: 45px; background: #e0e7ff; color: #4f46e5; border-radius: 12px; display: flex; align-items: center; justify-content: center; }
+.empresa-nombre { font-size: 1.2rem; font-weight: 800; color: #0f172a; margin: 0 0 6px 0; }
+
+.empresa-dias { display: flex; align-items: center; gap: 6px; color: #64748b; font-size: 0.85rem; font-weight: 600; background: white; border: 1px solid #e2e8f0; padding: 4px 10px; border-radius: 20px; }
+
+/* Cuerpo y Grid de Tarjeta */
+.empresa-body { padding: 1.5rem; }
+.empresa-info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem; margin-bottom: 1.5rem; }
+.info-item { display: flex; align-items: center; gap: 12px; }
+.icon-detail { color: #94a3b8; font-size: 1.5rem !important; }
+.info-content { display: flex; flex-direction: column; gap: 2px; }
+.info-label { font-size: 0.75rem; color: #64748b; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+.info-value { font-size: 0.95rem; color: #0f172a; font-weight: 600; }
+
+/* Botones de acción en la tarjeta */
+.empresa-actions { display: flex; gap: 12px; border-top: 1px dashed #e2e8f0; padding-top: 1.2rem; }
+.btn-action {
+  background: white; border: 1px solid #cbd5e1; color: #475569; padding: 0.6rem 1.2rem; border-radius: 8px;
+  font-weight: 600; font-size: 0.9rem; cursor: pointer; display: flex; align-items: center; gap: 6px; transition: all 0.2s;
+}
+.btn-action:hover { background: #f8fafc; color: #0f172a; border-color: #94a3b8; }
+.btn-action.approve-fast { background: #f0fdf4; border-color: #bbf7d0; color: #166534; }
+.btn-action.approve-fast:hover { background: #dcfce7; border-color: #86efac; }
+.btn-action .material-icons { font-size: 1.1rem; }
+
+/* Badges de estado */
+.badge { display: inline-flex; padding: 4px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+.badge-pendiente { background: #fef3c7; color: #b45309; }
+.badge-aprobado, .badge-verificada { background: #dcfce7; color: #166534; }
+.badge-rechazada { background: #fef2f2; color: #991b1b; }
+
+/* ===== MODAL DE DETALLE ===== */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(4px);
+  display: flex; align-items: center; justify-content: center; z-index: 1000; padding: 1rem;
+}
+.modal-container { background: white; border-radius: 20px; max-width: 700px; width: 100%; max-height: 90vh; overflow-y: auto; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25); }
+
+.modal-header { background: #f8fafc; padding: 1.5rem 2rem; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e2e8f0; }
+.modal-title-wrapper { display: flex; align-items: center; gap: 15px; }
+.modal-title-wrapper h2 { margin: 0; font-size: 1.4rem; font-weight: 800; color: #0f172a; }
+.white-bg { background: white; border: 1px solid #e2e8f0; }
+
+.btn-close-icon {
+  background: white; border: 1px solid #e2e8f0; color: #64748b; width: 36px; height: 36px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.2s;
+}
+.btn-close-icon:hover { background: #fef2f2; color: #dc2626; border-color: #fecaca; transform: rotate(90deg); }
+
+.modal-body { padding: 2rem; }
+
+/* Contenido del Modal */
+.section-title { font-size: 1.1rem; font-weight: 700; color: #0f172a; margin: 0 0 1.5rem 0; display: flex; align-items: center; gap: 8px; }
+.detail-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem; background: #f8fafc; padding: 1.5rem; border-radius: 12px; border: 1px solid #e2e8f0; }
+.detail-item { display: flex; flex-direction: column; gap: 4px; }
+.detail-label { font-size: 0.8rem; color: #64748b; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+.detail-value { font-size: 1rem; color: #0f172a; font-weight: 700; }
+.detail-desc-text { color: #475569; font-size: 0.95rem; line-height: 1.6; background: #f8fafc; padding: 1rem; border-radius: 8px; border: 1px dashed #cbd5e1; margin-top: 5px; }
+.detail-link { color: #2563eb; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; }
+.detail-link:hover { text-decoration: underline; }
+.text-sm { font-size: 1rem !important; }
+
+/* Zona de Validación */
+.validation-section { margin-top: 2rem; padding-top: 2rem; border-top: 2px dashed #e2e8f0; }
+.action-buttons-group { display: flex; gap: 1rem; }
+
+.btn-modern {
+  flex: 1; padding: 0.8rem 1.5rem; border-radius: 10px; font-weight: 700; font-size: 0.95rem; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; gap: 8px; transition: all 0.2s; border: none;
+}
+.btn-outline-danger { background: white; color: #dc2626; border: 2px solid #fecaca; }
+.btn-outline-danger:hover { background: #fef2f2; border-color: #ef4444; }
+.btn-success-fill { background: #16a34a; color: white; }
+.btn-success-fill:hover { background: #15803d; box-shadow: 0 4px 12px rgba(22, 163, 74, 0.2); transform: translateY(-2px); }
+.btn-danger-fill { background: #dc2626; color: white; }
+.btn-danger-fill:hover { background: #b91c1c; box-shadow: 0 4px 12px rgba(220, 38, 38, 0.2); transform: translateY(-2px); }
+.btn-cancel { background: #f1f5f9; color: #475569; }
+.btn-cancel:hover { background: #e2e8f0; color: #0f172a; }
+
+/* Caja de confirmación */
+.confirm-box { padding: 1.5rem; border-radius: 12px; margin-top: 1rem; border: 1px solid transparent; animation: fadeIn 0.3s ease; }
+.box-success { background: #f0fdf4; border-color: #bbf7d0; }
+.box-danger { background: #fef2f2; border-color: #fecaca; }
+.confirm-header { display: flex; align-items: center; gap: 10px; margin-bottom: 0.5rem; }
+.confirm-header h5 { margin: 0; font-size: 1.1rem; color: #0f172a; font-weight: 700; }
+.confirm-box p { margin: 0 0 1.5rem 0; color: #475569; font-size: 0.95rem; }
+.confirm-actions { display: flex; gap: 1rem; }
+
+/* Estados vacíos y loading */
+.empty-state, .loading-container { text-align: center; padding: 4rem 2rem; color: #94a3b8; background: white; border-radius: 16px; border: 2px dashed #e2e8f0; }
+.empty-state .material-icons { font-size: 4rem; color: #cbd5e1; margin-bottom: 1rem; }
+.spinner { width: 40px; height: 40px; border: 3px solid #f1f5f9; border-top-color: #4f46e5; border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto 1rem auto; }
+
+/* Paginación */
+.pagination-container { display: flex; justify-content: center; align-items: center; gap: 15px; margin-top: 2rem; }
+.btn-page { background: white; border: 1px solid #cbd5e1; color: #475569; width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.2s; }
+.btn-page:hover:not(:disabled) { background: #f1f5f9; border-color: #94a3b8; color: #0f172a; }
+.btn-page:disabled { opacity: 0.4; cursor: not-allowed; }
+.page-info { font-weight: 600; color: #475569; font-size: 0.9rem; }
+
+/* Responsive */
+@media (max-width: 768px) {
+  .page-container { padding: 1rem; }
+  .filter-section { flex-direction: column; align-items: stretch; }
+  .filter-tabs { flex-direction: column; text-align: center; }
+  .empresa-info-grid { grid-template-columns: 1fr; }
+  .detail-grid { grid-template-columns: 1fr; }
+  .action-buttons-group, .confirm-actions { flex-direction: column; }
+}

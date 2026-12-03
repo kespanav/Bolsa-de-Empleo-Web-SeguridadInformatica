@@ -1,0 +1,195 @@
+<div class="page-container fade-in">
+
+  <header class="page-header">
+    <div class="header-text">
+      <h1>
+        <span class="material-icons header-icon-main">manage_accounts</span>
+        Gestión de Personal Interno
+      </h1>
+      <p class="page-description">Administre los usuarios del sistema, sus roles de base de datos y permisos de interfaz.</p>
+    </div>
+
+    <button
+      *ngIf="vistaActual === 'LISTA'"
+      class="btn-primary"
+      (click)="iniciarCreacion()">
+      <span class="material-icons">person_add</span>
+      Nuevo Personal
+    </button>
+  </header>
+
+  <div *ngIf="vistaActual === 'LISTA'" class="section-card fade-in">
+
+    <div *ngIf="isLoading" class="loading-container">
+      <div class="spinner"></div>
+      <p>Cargando administradores...</p>
+    </div>
+
+    <div class="table-responsive" *ngIf="!isLoading">
+      <table class="modern-table">
+        <thead>
+        <tr>
+          <th>Usuario y Contacto</th>
+          <th>Rol de Aplicativo</th>
+          <th>Fecha Creación</th>
+          <th>Permisos de Interfaz</th>
+          <th class="text-center">Estado</th>
+          <th class="text-center">Acciones</th>
+        </tr>
+        </thead>
+
+        <tbody>
+        <tr *ngFor="let admin of adminsPagina" class="table-row">
+          <td>
+            <div class="user-cell">
+              <div class="avatar-circle">
+                {{ admin.usuario.charAt(0).toUpperCase() }}
+              </div>
+              <div class="user-info">
+                <span class="user-name">{{ admin.usuario }}</span>
+              </div>
+            </div>
+          </td>
+
+          <td>
+              <span class="badge badge-role">
+                <span class="material-icons text-sm">shield</span>
+                {{ admin.rolBD }}
+              </span>
+          </td>
+
+          <td>
+            <div class="date-cell">
+              <span class="material-icons text-muted">calendar_today</span>
+              {{ admin.fechaCreacion | date:'dd/MM/yyyy' }}
+            </div>
+          </td>
+
+          <td>
+            <div class="permisos-list">
+                <span *ngFor="let p of admin.permisosUI" class="badge badge-permission">
+                  {{ p }}
+                </span>
+              <span class="text-muted text-sm" *ngIf="!admin.permisosUI || admin.permisosUI.length === 0">
+                  Depende del Rol
+                </span>
+            </div>
+          </td>
+
+          <td class="text-center">
+            <button
+              class="status-pill cursor-pointer"
+              [class.active]="admin.estadoValidacion === 'Activo'"
+              [class.inactive]="admin.estadoValidacion !== 'Activo'"
+              (click)="toggleEstado(admin)"
+              [disabled]="isLoading"
+              title="Clic para cambiar estado">
+              <span class="material-icons text-sm">{{ admin.estadoValidacion === 'Activo' ? 'check_circle' : 'cancel' }}</span>
+              {{ formatEstado(admin) }}
+            </button>
+          </td>
+
+          <td class="text-center actions-cell">
+            <button class="btn-action-icon delete" title="Eliminar / Desactivar" [disabled]="isLoading" (click)="desactivarUsuario(admin)">
+              <span class="material-icons">delete_outline</span>
+            </button>
+          </td>
+        </tr>
+
+        <tr *ngIf="listaAdmins.length === 0">
+          <td colspan="6">
+            <div class="empty-state">
+              <span class="material-icons">group_off</span>
+              <p>No hay administradores registrados en el sistema.</p>
+            </div>
+          </td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pagination-wrapper" *ngIf="listaAdmins.length > 0 && !isLoading">
+      <span class="pagination-info">Mostrando {{ displayStart }} - {{ displayEnd }} de {{ listaAdmins.length }} usuarios</span>
+      <div class="pagination-controls">
+        <button class="btn-page" (click)="goToPage(1)" [disabled]="currentPage===1 || isLoading" title="Inicio"><span class="material-icons">keyboard_double_arrow_left</span></button>
+        <button class="btn-page" (click)="prevPage()" [disabled]="currentPage===1 || isLoading" title="Anterior"><span class="material-icons">chevron_left</span></button>
+        <button class="btn-page number" *ngFor="let p of pages" (click)="goToPage(p)" [class.active]="currentPage === p" [disabled]="isLoading">{{ p }}</button>
+        <button class="btn-page" (click)="nextPage()" [disabled]="currentPage===totalPages || isLoading" title="Siguiente"><span class="material-icons">chevron_right</span></button>
+        <button class="btn-page" (click)="goToPage(totalPages)" [disabled]="currentPage===totalPages || isLoading" title="Fin"><span class="material-icons">keyboard_double_arrow_right</span></button>
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="vistaActual === 'CREAR'" class="fade-in">
+    <div class="section-card form-container-custom">
+
+      <div class="form-header-bar">
+        <button class="btn-back-icon" (click)="cancelarCreacion()" title="Volver">
+          <span class="material-icons">arrow_back</span>
+        </button>
+        <div>
+          <h3 class="form-title">Crear Nuevo Personal</h3>
+          <p class="form-subtitle">Registre un nuevo usuario con acceso administrativo al sistema.</p>
+        </div>
+      </div>
+
+      <div class="form-section" style="max-width: 600px; margin: 0 auto; padding-top: 1.5rem;">
+        <h4 class="section-subtitle mb-4"><span class="material-icons text-blue">badge</span> Datos del Usuario</h4>
+
+        <div class="form-group">
+          <label>Correo Electrónico (Usuario) <span class="required">*</span></label>
+          <div class="input-wrapper">
+            <span class="material-icons">mail</span>
+            <input type="email" name="usuario" required [(ngModel)]="nuevoAdmin.usuario" #usuarioCtrl="ngModel" placeholder="ejemplo@correo.com">
+          </div>
+          <small class="error-text" *ngIf="usuarioCtrl.invalid && usuarioCtrl.touched">Ingresa un correo válido.</small>
+        </div>
+
+        <div class="form-group mt-3">
+          <label>Contraseña Temporal <span class="required">*</span></label>
+          <div class="input-wrapper">
+            <span class="material-icons">password</span>
+            <input type="password" [(ngModel)]="nuevoAdmin.contrasena" placeholder="********">
+          </div>
+        </div>
+
+        <div class="form-group-row mt-3">
+          <div class="form-group">
+            <label>Nombre</label>
+            <div class="input-wrapper">
+              <span class="material-icons">person</span>
+              <input type="text" [(ngModel)]="nuevoAdmin.nombre" placeholder="Ej: Juan">
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Apellido</label>
+            <div class="input-wrapper">
+              <input type="text" [(ngModel)]="nuevoAdmin.apellido" placeholder="Ej: Pérez">
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group mt-3">
+          <label>Rol de Aplicativo <span class="required">*</span></label>
+          <div class="input-wrapper">
+            <span class="material-icons text-blue">shield</span>
+            <select [(ngModel)]="nuevoAdmin.rolId">
+              <option [ngValue]="null" disabled>Seleccione un rol...</option>
+              <option *ngFor="let rol of rolesDisponibles" [ngValue]="rol.id">{{ rol.etiqueta }}</option>
+            </select>
+            <span class="material-icons select-chevron">expand_more</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-actions-bottom mt-4" style="justify-content: center; padding-top: 2rem; border-top: 1px solid #e2e8f0;">
+        <button class="btn-secondary" (click)="cancelarCreacion()">Cancelar</button>
+        <button class="btn-primary" (click)="guardarAdmin()">
+          <span class="material-icons">save</span> Guardar Usuario
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+</div>

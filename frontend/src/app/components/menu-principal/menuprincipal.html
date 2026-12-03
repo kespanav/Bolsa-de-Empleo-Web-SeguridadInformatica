@@ -1,0 +1,134 @@
+<div class="layout-container">
+
+  <div class="sidebar-overlay" *ngIf="isMobileMenuOpen" (click)="closeMobileMenu()" aria-hidden="true"></div>
+
+  <aside class="sidebar" [class.collapsed]="!isSidebarOpen && !isMobileView" [class.mobile-open]="isMobileMenuOpen">
+
+    <div class="sidebar-header">
+      <div class="brand-logo">
+        <img *ngIf="logoSistema" [src]="logoSistema" alt="Logo" class="brand-logo-img">
+        <span *ngIf="!logoSistema" class="material-icons">shield</span>
+      </div>
+      <div class="brand-text" *ngIf="isSidebarOpen || isMobileView">
+        <h2>{{ nombreSistema }}</h2>
+        <p>UTEQ</p>
+      </div>
+    </div>
+
+    <div class="sidebar-profile" *ngIf="isSidebarOpen || isMobileView">
+      <div class="sp-avatar" *ngIf="!fotoMenu">{{ nombreUsuario.charAt(0) | uppercase }}</div>
+      <img *ngIf="fotoMenu" [src]="fotoMenu" class="sp-avatar sp-avatar-img" alt="Foto perfil" (error)="fotoMenu = ''">
+      <div class="sp-info">
+        <span class="sp-name">{{ nombreUsuario }}</span>
+        <span class="sp-role">{{ rolUsuario | titlecase }}</span>
+      </div>
+    </div>
+
+    <button class="collapse-btn" (click)="toggleSidebar()">
+      <span class="material-icons">{{ isSidebarOpen ? 'chevron_left' : 'chevron_right' }}</span>
+    </button>
+
+    <nav class="sidebar-nav">
+
+      <div class="menu-label" *ngIf="isSidebarOpen || isMobileView">MENÚ PRINCIPAL</div>
+
+      <a (click)="irAInicio(); closeMobileMenu()" class="nav-item" style="cursor: pointer;">
+        <span class="material-icons nav-icon">grid_view</span>
+        <span class="nav-text" *ngIf="isSidebarOpen || isMobileView">Inicio</span>
+      </a>
+      <ng-container *ngFor="let item of menuItems">
+        <!-- ITEM HABILITADO -->
+        <a *ngIf="!item.disabled"
+           [routerLink]="item.route"
+           routerLinkActive="active"
+           (click)="closeMobileMenu()"
+           class="nav-item">
+          <span class="material-icons nav-icon" [ngStyle]="{'color': item.colorHex || '#64748b'}">{{ item.icon }}</span>
+          <span class="nav-text" *ngIf="isSidebarOpen || isMobileView">{{ item.title }}</span>
+          <div class="badge" *ngIf="(isSidebarOpen || isMobileView) && item.badge">{{ item.badge }}</div>
+        </a>
+
+        <!-- ITEM DESHABILITADO (GRIS / NO ACCESIBLE) -->
+        <div *ngIf="item.disabled"
+             class="nav-item nav-item-disabled"
+             (click)="$event.preventDefault(); $event.stopPropagation();">
+          <span class="material-icons nav-icon disabled-icon">{{ item.icon }}</span>
+          <span class="nav-text disabled-text" *ngIf="isSidebarOpen || isMobileView">{{ item.title }}</span>
+        </div>
+      </ng-container>
+    </nav>
+
+    <div class="sidebar-footer">
+      <a (click)="cerrarSesion(); closeMobileMenu()" class="nav-item logout">
+        <span class="material-icons nav-icon">logout</span>
+        <span class="nav-text" *ngIf="isSidebarOpen || isMobileView">Cerrar Sesión</span>
+      </a>
+    </div>
+  </aside>
+
+  <main class="main-content">
+
+    <header class="topbar">
+      <div class="topbar-left">
+        <button type="button" class="mobile-menu-btn" (click)="toggleMobileMenu()" aria-label="Abrir menú">
+          <span class="material-icons">{{ isMobileMenuOpen ? 'close' : 'menu' }}</span>
+        </button>
+        <div class="topbar-titles">
+          <h2>Panel de Control</h2>
+          <p>Bienvenido al sistema de administración UTEQ</p>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <button class="theme-toggle-btn" (click)="toggleDarkMode()" [title]="isDarkMode ? 'Modo claro' : 'Modo oscuro'">
+          <span class="material-icons">{{ isDarkMode ? 'wb_sunny' : 'nightlight_round' }}</span>
+        </button>
+        <app-notification-bell></app-notification-bell>
+
+        <div class="user-dropdown-wrapper">
+
+          <div class="user-profile clickable" (click)="toggleUserDropdown()">
+            <div class="avatar-container">
+              <div class="avatar" *ngIf="!fotoMenu">
+                {{ nombreUsuario.charAt(0) | uppercase }}
+              </div>
+              <img *ngIf="fotoMenu" [src]="fotoMenu" class="avatar-img" alt="Usuario" (error)="fotoMenu = ''">
+            </div>
+
+            <div class="user-info">
+              <span class="user-name">{{ nombreUsuario }}</span>
+              <span class="user-role">{{ rolUsuario | titlecase }}</span>
+            </div>
+            <span class="material-icons text-gray dropdown-arrow" [class.rotated]="isUserDropdownOpen">expand_more</span>
+          </div>
+
+          <div class="dropdown-menu-flotante fade-in" *ngIf="isUserDropdownOpen">
+            <div class="dropdown-header">
+              <strong>Mi Cuenta</strong>
+            </div>
+
+            <a routerLink="/menu-principal/cambio-clave" (click)="isUserDropdownOpen = false" class="dropdown-item">
+              <span class="material-icons text-blue">lock_reset</span>
+              Cambiar Contraseña
+            </a>
+
+            <div class="dropdown-divider"></div>
+
+            <a (click)="cerrarSesion()" class="dropdown-item text-danger">
+              <span class="material-icons">logout</span>
+              Cerrar Sesión
+            </a>
+          </div>
+
+        </div>
+      </div>
+    </header>
+
+    <div class="scroll-area">
+      <div class="router-wrapper">
+        <router-outlet></router-outlet>
+      </div>
+    </div>
+
+  </main>
+</div>

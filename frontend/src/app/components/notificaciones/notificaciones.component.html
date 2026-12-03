@@ -1,0 +1,109 @@
+<div class="notificaciones-container">
+  <div class="notificaciones-header">
+    <div class="header-text">
+      <h1>
+        <div class="header-icon-container">
+          <span class="material-icons">notifications_active</span>
+        </div>
+        Historial de Notificaciones
+      </h1>
+      <p class="subtitle">Gestiona todas tus alertas y novedades al instante.</p>
+    </div>
+    <button
+      class="btn-marcar-todas"
+      (click)="marcarTodasComoLeidas()"
+      [disabled]="obtenerConteoBadge('noLeidas') === 0">
+      <span class="material-icons">done_all</span> Marcar todas como leídas
+    </button>
+  </div>
+
+  <div class="filtros-section">
+    <div class="filtro-group">
+      <span class="filtro-label">Estado:</span>
+      <button class="filtro-btn" [class.activo]="filtroActivo === 'todas'" (click)="filtroActivo = 'todas'">
+        Todas ({{ notificaciones.length }})
+      </button>
+      <button class="filtro-btn" [class.activo]="filtroActivo === 'noLeidas'" (click)="filtroActivo = 'noLeidas'">
+        No leídas <span class="badge-contador" *ngIf="obtenerConteoBadge('noLeidas') > 0">{{ obtenerConteoBadge('noLeidas') }}</span>
+      </button>
+      <button class="filtro-btn" [class.activo]="filtroActivo === 'leidas'" (click)="filtroActivo = 'leidas'">
+        Leídas ({{ obtenerConteoBadge('leidas') }})
+      </button>
+    </div>
+
+    <div class="filtro-group" *ngIf="tiposDisponibles.length > 0">
+      <span class="filtro-label">Tipo:</span>
+      <button class="filtro-btn tipo-btn" [class.activo]="filtroTipo === 'todas'" (click)="filtroTipo = 'todas'">
+        Todos
+      </button>
+      <button
+        *ngFor="let tipo of tiposDisponibles"
+        class="filtro-btn tipo-btn"
+        [class.activo]="filtroTipo === tipo"
+        (click)="filtroTipo = tipo">
+        {{ formatTipo(tipo) }} </button>
+    </div>
+  </div>
+
+  <div class="notificaciones-content">
+
+    <div *ngIf="notificaciones.length === 0" class="estado-vacio">
+      <span class="material-icons icono-gigante">notifications_paused</span>
+      <h3>Bandeja impecable</h3>
+      <p>Aún no tienes notificaciones. Te avisaremos cuando haya novedades.</p>
+    </div>
+
+    <div *ngIf="notificaciones.length > 0 && obtenerNotificacionesFiltradas().length === 0" class="estado-vacio">
+      <span class="material-icons icono-gigante">filter_list_off</span>
+      <h3>¡Todo al día!</h3>
+      <p>No se encontraron resultados para los filtros seleccionados.</p>
+    </div>
+
+    <div *ngIf="obtenerNotificacionesFiltradas().length > 0" class="notificaciones-list">
+
+      <div
+        *ngFor="let notif of obtenerNotificacionesFiltradas()"
+        class="notificacion-card"
+        [class.no-leida]="!notif.leida"
+        [class.leida]="notif.leida"
+        (click)="navigarSiTieneEnlace(notif)"
+        [class.clickeable]="notif.enlace">
+
+        <div class="notificacion-content">
+          <div class="notificacion-header">
+            <div class="icono-container">
+              <span class="material-icons">{{ obtenerIconoMaterial(notif.icono) }}</span>
+            </div>
+            <div class="texto-container">
+              <div class="titulo-row">
+                <h3 class="titulo">{{ notif.titulo }}</h3>
+              </div>
+              <p class="mensaje">{{ notif.mensaje }}</p>
+            </div>
+          </div>
+
+          <div class="notificacion-footer">
+            <div class="footer-izq">
+              <span class="fecha">
+                <span class="material-icons icon-small">schedule</span>
+                {{ formatearFecha(notif.fechaCreacion) }}
+              </span>
+              <span class="estado-badge" *ngIf="!notif.leida">Nueva</span>
+            </div>
+
+            <div class="footer-der">
+              <span class="enlace-indicador" *ngIf="notif.enlace">Ver detalle →</span>
+
+              <div class="check-wrapper" (click)="$event.stopPropagation(); marcarComoLeida(notif)" title="Marcar como leída">
+                <div class="custom-check" [class.checked]="notif.leida">
+                  <span class="material-icons" *ngIf="notif.leida">check</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>

@@ -1,0 +1,113 @@
+<div class="profile-container">
+
+  <div class="content-grid">
+
+    <div class="custom-card summary-card">
+      <div class="logo-circle" style="cursor: pointer;" (click)="fileInput.click()">
+
+        <img *ngIf="perfil.urlImagen" [src]="perfil.urlImagen" alt="Logo Empresa" (error)="perfil.urlImagen = ''">
+
+        <div *ngIf="!perfil.urlImagen" style="display: flex; align-items: center; justify-content: center;">
+          <i class="fas fa-building fa-2x" style="color: #4a90e2;"></i>
+        </div>
+
+        <input type="file"
+               #fileInput
+               style="display: none;"
+               accept="image/*"
+               (change)="seleccionarImagen($event)">
+      </div>
+
+      <h2>{{ perfil.nombre || 'Nombre Empresa' }}</h2>
+      <p class="ruc-text">RUC: {{ perfil.ruc || '---' }}</p>
+
+      <div class="divider"></div>
+
+      <div class="progress-section">
+        <div class="progress-label">
+          <span>Completitud</span>
+          <span class="percentage">{{ porcentajeCompletitud }}%</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" [style.width.%]="porcentajeCompletitud"></div>
+        </div>
+      </div>
+
+      <div class="contact-info">
+        <p><span class="material-icons">email</span> {{perfil.correo}}</p>
+      </div>
+    </div>
+
+    <div class="custom-card form-card">
+      <div class="card-header">
+        <div class="icon-box">
+          <span class="material-icons">edit_document</span>
+        </div>
+        <div>
+          <h1>Información de la Empresa</h1>
+          <p>Gestiona los datos públicos de tu organización</p>
+        </div>
+      </div>
+
+      <form (ngSubmit)="guardarCambios()">
+        <div class="form-grid">
+
+          <div class="form-group">
+            <label>Número de RUC</label>
+            <div class="input-wrapper disabled">
+              <span class="material-icons">badge</span>
+              <input type="text" [value]="perfil.ruc" readonly>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Nombre Comercial <span style="color: #ef4444;">*</span></label>
+            <input type="text" class="form-control"
+                   [(ngModel)]="perfil.nombre" name="nombre"
+                   [class.input-invalid]="perfil.nombre && !esNombreValido()"
+                   placeholder="Ej: Tech Solutions S.A.">
+            <small class="error-msg" *ngIf="perfil.nombre && !esNombreValido()">
+              ⚠️ El nombre debe contener letras (mínimo 3 caracteres) y no puede ser solo números.
+            </small>
+          </div>
+
+          <div class="form-group full-width">
+            <label>Sitio Web <span style="color: #ef4444;">*</span></label>
+            <div class="input-wrapper">
+              <span class="material-icons">language</span>
+              <input type="text"
+                     [(ngModel)]="perfil.sitioWeb" name="sitioWeb"
+                     [class.input-invalid]="perfil.sitioWeb && !esSitioWebValido()"
+                     placeholder="www.tuempresa.com">
+            </div>
+            <small class="error-msg" *ngIf="perfil.sitioWeb && !esSitioWebValido()">
+              ⚠️ Formato de sitio web inválido (ej: www.miempresa.com o https://miempresa.com).
+            </small>
+          </div>
+
+          <div class="form-group full-width">
+            <label>Descripción <span style="color: #ef4444;">*</span></label>
+            <textarea rows="5"
+                      [(ngModel)]="perfil.descripcion" name="descripcion"
+                      [class.input-invalid]="perfil.descripcion && !esDescripcionValida()"
+                      placeholder="Describe la misión, visión y actividad de tu empresa..."></textarea>
+            <small class="error-msg" *ngIf="perfil.descripcion && !esDescripcionValida()">
+              ⚠️ La descripción debe tener al menos 15 caracteres y no puede ser solo números.
+            </small>
+            <div class="char-count">
+              {{ perfil.descripcion.length || 0 }} / 500 caracteres
+            </div>
+          </div>
+        </div>
+
+        <div class="button-group">
+          <button type="button" class="btn-cancel">Cancelar</button>
+          <button type="submit" class="btn-save">
+            <span class="material-icons">save</span> Guardar Cambios
+          </button>
+        </div>
+      </form>
+    </div>
+
+  </div>
+</div>

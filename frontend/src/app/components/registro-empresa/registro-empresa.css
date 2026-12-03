@@ -1,0 +1,79 @@
+/* Contenedor Principal */
+.registro-wrapper { display: flex; min-height: 100vh; font-family: 'Inter', system-ui, sans-serif; background-color: #f8fafc; overflow: hidden; }
+
+/* PANEL IZQUIERDO */
+.panel-izquierdo { width: 42%; position: relative; background-image: url('https://images.unsplash.com/photo-1733835085968-d586d44a31da?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1080'); background-size: cover; background-position: center; display: none; }
+@media (min-width: 992px) { .panel-izquierdo { display: block; } }
+.overlay-morado { position: absolute; inset: 0; background-color: rgba(109, 40, 217, 0.5); }
+.overlay-gradiente-morado { position: absolute; inset: 0; background: linear-gradient(to top, rgba(46, 16, 101, 0.85) 0%, transparent 60%); }
+
+.contenido-lateral { position: relative; z-index: 10; height: 100%; display: flex; flex-direction: column; justify-content: space-between; padding: 1.5rem 2.5rem; }
+
+.marca { display: flex; align-items: center; gap: 10px; }
+.logo-escudo { width: 36px; height: 36px; background: rgba(255,255,255,0.2); backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,0.3); border-radius: 10px; display: flex; align-items: center; justify-content: center; color: white; font-weight: 800; font-size: 1.1rem; }
+.textos-marca { display: flex; flex-direction: column; }
+.titulo-marca { color: white; font-weight: 700; font-size: 0.9rem; }
+.subtitulo-marca { color: #ddd6fe; font-size: 0.6rem; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; }
+/* Estilo para cuando los botones están deshabilitados */
+button:disabled,
+.btn-registrar:disabled,
+.btn-primary:disabled {
+  background-color: #cbd5e1 !important; /* Color gris apagado */
+  color: #64748b !important; /* Texto gris más oscuro */
+  cursor: not-allowed !important; /* Aparece el ícono de "prohibido" 🚫 */
+  transform: none !important; /* Evita que el botón se mueva al pasar el mouse */
+  box-shadow: none !important; /* Le quita sombras para que se vea "plano" */
+  opacity: 0.7;
+}
+
+/* Evitamos que haga hover cuando está deshabilitado */
+button:disabled:hover,
+.btn-registrar:disabled:hover,
+.btn-primary:disabled:hover {
+  background-color: #cbd5e1 !important;
+  transform: none !important;
+}
+.badge-oficial { display: inline-flex; align-items: center; gap: 6px; background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.25); border-radius: 20px; padding: 4px 10px; color: #ddd6fe; font-size: 0.7rem; font-weight: 500; margin-bottom: 0.8rem; }
+.icono-pequeno { font-size: 0.9rem; }
+.hero-titulo { color: white; font-size: 1.9rem; font-weight: 800; line-height: 1.1; margin-bottom: 0.6rem; }
+.hero-texto { color: #ddd6fe; font-size: 0.85rem; line-height: 1.4; margin-bottom: 1.2rem; }
+.lista-beneficios { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.6rem; }
+.lista-beneficios li { display: flex; align-items: center; gap: 0.6rem; color: #ddd6fe; font-size: 0.85rem; }
+.emoji-bullet { font-size: 1rem; }
+
+/* PANEL DERECHO */
+.panel-derecho { flex: 1; display: flex; justify-content: center; align-items: center; padding: 1rem 2rem; overflow-y: auto; background-color: white; }
+.formulario-container { width: 100%; max-width: 580px; }
+
+.etiqueta-top { display: flex; align-items: center; gap: 6px; margin-bottom: 0.3rem; }
+.punto-morado { width: 8px; height: 8px; background-color: #8b5cf6; border-radius: 50%; }
+.etiqueta-top span { color: #8b5cf6; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; }
+.titulo-form { color: #0f172a; font-size: 1.6rem; font-weight: 800; margin-bottom: 0.2rem; }
+.subtitulo-form { color: #64748b; font-size: 0.85rem; margin-bottom: 1rem; }
+
+/* Formulario Grid */
+.grid-form { display: flex; flex-direction: column; gap: 0.8rem; }
+.form-row.dos-columnas { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; }
+.form-group { display: flex; flex-direction: column; gap: 4px; }
+.form-group label { font-size: 0.7rem; font-weight: 600; color: #374151; text-transform: uppercase; letter-spacing: 0.5px; }
+
+/* Inputs Modernos */
+.input-moderno { width: 100%; padding: 0.6rem 1rem; border: 1.5px solid #e5e7eb; border-radius: 8px; font-size: 0.85rem; background-color: #f8fafc; outline: none; transition: all 0.2s; box-sizing: border-box; }
+.input-moderno:focus { border-color: #8b5cf6; background-color: white; box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.1); }
+.input-moderno:disabled { background-color: #e2e8f0; cursor: not-allowed; opacity: 0.7; }
+.input-icon-wrapper { position: relative; width: 100%; }
+.icono-input { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: #94a3b8; font-size: 1rem; }
+.input-moderno.con-icono { padding-left: 2.2rem; }
+.input-invalid {
+  border-color: #ef4444 !important;
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.15) !important;
+}
+
+/* Botón y enlaces */
+.btn-registrar { width: 100%; background-color: #8b5cf6; color: white; border: none; padding: 0.8rem; border-radius: 8px; font-size: 0.95rem; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; transition: all 0.2s; }
+.btn-registrar:hover:not(:disabled) { background-color: #7c3aed; }
+.btn-registrar:disabled { background-color: #cbd5e1; cursor: not-allowed; }
+
+.enlaces-inferiores { text-align: center; margin-top: 1rem; display: flex; flex-direction: column; gap: 6px; }
+.enlaces-inferiores p { margin: 0; color: #64748b; font-size: 0.8rem; }
+.enlaces-inferiores a { color: #8b5cf6; font-weight: 700; text-decoration: none; }

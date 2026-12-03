@@ -1,0 +1,130 @@
+<div class="pro-card">
+  <div class="filters-bar flex-between border-bottom pb-3 mb-3">
+    <div class="search-wrapper">
+      <span class="material-icons search-icon">search</span>
+      <input type="text" [(ngModel)]="filtroBusquedaSesiones" (ngModelChange)="aplicarFiltrosSesiones()"
+             placeholder="Buscar usuario o IP..." class="form-control pro-input">
+    </div>
+
+    <div class="actions-wrapper">
+      <div class="select-wrapper">
+        <span class="material-icons select-icon">filter_list</span>
+        <select [(ngModel)]="filtroAccionSesion" (ngModelChange)="onCambioFiltroEstado()" class="form-control pro-select">
+          <option value="ACTIVA" selected>Sesiones conectadas</option>
+          <option value="CERRADA">Sesiones cerradas</option>
+          <option value="">Historial completo</option>
+        </select>
+      </div>
+
+      <button class="btn-icon-text btn-light" (click)="limpiarFiltrosSesiones()" title="Limpiar Filtros">
+        <span class="material-icons">refresh</span> Limpiar
+      </button>
+      <button class="btn-icon-text btn-primary" (click)="exportarSesionesExcel()" [disabled]="sesionesFiltradas.length === 0">
+        <span class="material-icons">download</span> Exportar Excel
+      </button>
+    </div>
+  </div>
+
+  <div class="flex-between mb-3 mt-2">
+    <h3 class="text-gray-800 font-medium">Sesiones de usuarios</h3>
+    <span class="text-sm text-muted">{{ sesionesFiltradas.length }} registros</span>
+  </div>
+
+  <div class="table-responsive" *ngIf="!cargandoSesiones">
+    <table class="table-custom">
+      <thead>
+      <tr>
+        <th>Usuario</th>
+        <th>Conexión / Cierre</th>
+        <th>IP Address</th>
+        <th>Navegador / Dispositivo</th>
+        <th class="text-center">Estado Sesión</th>
+        <th class="text-center">Acciones</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr *ngFor="let sesion of sesionesPaginadas" class="hover-row">
+        <td>
+          <div class="user-profile">
+            <div class="avatar-circle bg-indigo-light text-indigo">
+              {{ sesion.loginName ? sesion.loginName.charAt(0).toUpperCase() : '?' }}
+            </div>
+            <div>
+              <span class="font-medium d-block">{{ sesion.loginName }}</span>
+              <small class="text-muted">ID: {{ sesion.idSesion }}</small>
+            </div>
+          </div>
+        </td>
+        <td>
+          <div class="date-block">
+            <span class="text-dark d-flex align-items-center mb-1">
+              <span class="material-icons text-sm text-green me-1">login</span>
+              {{ formatearFechaHora(sesion.fechaInicio) }}
+            </span>
+            <span class="text-muted text-sm d-flex align-items-center" *ngIf="sesion.fechaCierre">
+              <span class="material-icons text-sm text-red me-1">logout</span>
+              {{ formatearFechaHora(sesion.fechaCierre) }}
+            </span>
+          </div>
+        </td>
+        <td>
+          <span class="badge-ip">
+            <span class="material-icons text-sm">wifi</span>
+            {{ sesion.ipAddress || 'N/A' }}
+          </span>
+        </td>
+        <td>
+          <div class="device-info">
+            <span class="text-dark d-block text-sm truncate-text" [title]="sesion.navegador">
+              {{ sesion.navegador || 'N/A' }}
+            </span>
+            <small class="text-muted">{{ sesion.dispositivo || 'Desktop' }}</small>
+          </div>
+        </td>
+
+        <td class="text-center">
+          <span class="badge" [ngClass]="sesion.accion === 'ACTIVA' ? 'badge-success' : 'badge-gray'">
+            {{ sesion.accion }}
+          </span>
+        </td>
+
+        <td class="text-center">
+          <button class="btn-action-pill btn-danger-outline"
+                  *ngIf="sesion.accion === 'ACTIVA'"
+                  (click)="expulsarUsuario(sesion)"
+                  [disabled]="cerrandoSesionId === sesion.idSesion"
+                  title="Finalizar esta sesión">
+            <span class="material-icons">{{ cerrandoSesionId === sesion.idSesion ? 'hourglass_top' : 'power_settings_new' }}</span>
+            {{ cerrandoSesionId === sesion.idSesion ? 'Cerrando...' : 'Cerrar Sesión' }}
+          </button>
+
+          <span class="text-muted text-sm d-flex align-items-center justify-content-center" *ngIf="sesion.accion === 'CERRADA'">
+            <span class="material-icons text-sm me-1">check_circle</span> Finalizada
+          </span>
+        </td>
+      </tr>
+      </tbody>
+    </table>
+
+    <div class="empty-state-pro" *ngIf="sesionesFiltradas.length === 0">
+      <div class="empty-icon bg-gray-100 text-gray-400"><span class="material-icons">history</span></div>
+      <h4>No hay registros de sesiones</h4>
+      <p>No se encontraron conexiones que coincidan con los filtros.</p>
+    </div>
+  </div>
+
+  <div class="pagination flex-center gap-2 mt-4" *ngIf="totalPaginasSesiones > 1">
+    <button class="btn-icon-text btn-light" (click)="cambiarPaginaSesiones(paginaSesiones - 1)" [disabled]="paginaSesiones === 1" title="Anterior">
+      <span class="material-icons">chevron_left</span>
+    </button>
+    <span class="text-sm font-medium">Página {{ paginaSesiones }} de {{ totalPaginasSesiones }}</span>
+    <button class="btn-icon-text btn-light" (click)="cambiarPaginaSesiones(paginaSesiones + 1)" [disabled]="paginaSesiones === totalPaginasSesiones" title="Siguiente">
+      <span class="material-icons">chevron_right</span>
+    </button>
+  </div>
+
+  <div class="loading-state-pro" *ngIf="cargandoSesiones">
+    <span class="material-icons icon-spin text-indigo">sync</span>
+    <p>Sincronizando registros de seguridad...</p>
+  </div>
+</div>

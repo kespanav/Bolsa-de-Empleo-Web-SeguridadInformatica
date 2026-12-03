@@ -1,0 +1,361 @@
+<div class="page-container fade-in">
+
+  <header class="page-header">
+    <div class="header-text">
+      <h1>
+        <span class="material-icons header-icon-main">insights</span>
+        Centro de Reportes
+      </h1>
+      <p class="page-description">
+        Elija el tipo de reporte, aplique filtros opcionales y obtenga gráficos y tablas listos para exportar.
+      </p>
+    </div>
+  </header>
+
+  <div class="alert alert-success" *ngIf="mensajeExito">
+    <span class="material-icons">check_circle</span> {{ mensajeExito }}
+  </div>
+  <div class="alert alert-error" *ngIf="mensajeError">
+    <span class="material-icons">error_outline</span> {{ mensajeError }}
+  </div>
+
+  <!-- ═══ PASO 1: Catálogo de reportes ═══ -->
+  <section class="catalog-section" *ngIf="!reporteActivo">
+    <h2 class="catalog-title">¿Qué reporte desea generar?</h2>
+    <p class="catalog-sub">Seleccione un informe. Solo verá los reportes disponibles para su rol de administrador.</p>
+
+    <div class="report-catalog">
+      <button
+        type="button"
+        class="report-card"
+        *ngFor="let r of catalogoReportes"
+        (click)="seleccionarReporte(r.id)"
+        [style.--accent]="r.color">
+        <div class="report-card-icon" [style.background]="r.color + '18'" [style.color]="r.color">
+          <span class="material-icons">{{ r.icon }}</span>
+        </div>
+        <div class="report-card-body">
+          <h3>{{ r.titulo }}</h3>
+          <p>{{ r.descripcion }}</p>
+          <span class="report-card-tag">{{ r.etiqueta }}</span>
+        </div>
+        <span class="material-icons report-card-arrow">arrow_forward</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- ═══ PASO 2: Configuración y resultados ═══ -->
+  <section class="workspace-section fade-in" *ngIf="reporteActivo">
+
+    <button type="button" class="btn-back" (click)="volverCatalogo()">
+      <span class="material-icons">arrow_back</span> Elegir otro reporte
+    </button>
+
+    <div class="workspace-hero" [style.borderColor]="reporteActivoConfig?.color + '40'">
+      <div class="workspace-hero-icon" [style.background]="reporteActivoConfig?.color + '15'" [style.color]="reporteActivoConfig?.color">
+        <span class="material-icons">{{ reporteActivoConfig?.icon }}</span>
+      </div>
+      <div>
+        <h2>{{ reporteActivoConfig?.titulo }}</h2>
+        <p>{{ reporteActivoConfig?.descripcion }}</p>
+      </div>
+    </div>
+
+    <!-- Filtros (solo ofertas / postulaciones) -->
+    <div class="section-card filters-panel" *ngIf="reporteActivo !== 'usuarios'">
+      <div class="section-header compact">
+        <div class="header-title-wrapper">
+          <span class="material-icons text-blue">tune</span>
+          <h3>Filtros opcionales</h3>
+        </div>
+        <p class="filters-hint">Déjelos vacíos para incluir todos los registros del período.</p>
+      </div>
+
+      <div class="filters-grid">
+        <div class="form-group" *ngIf="reporteActivo === 'ofertas' || reporteActivo === 'postulaciones'">
+          <label><span class="material-icons text-blue text-sm">location_on</span> Ciudad</label>
+          <div class="custom-select">
+            <div class="input-wrapper">
+              <input type="text" class="form-control" [(ngModel)]="ciudadSearch" (focus)="ciudadOpen = true" placeholder="Todas las ciudades">
+              <button class="select-clear" *ngIf="ciudadSeleccionada" (click)="limpiarCiudad(); $event.stopPropagation()">
+                <span class="material-icons">close</span>
+              </button>
+              <span class="material-icons chevron">{{ ciudadOpen ? 'expand_less' : 'expand_more' }}</span>
+            </div>
+            <div class="select-dropdown slide-down" *ngIf="ciudadOpen">
+              <div class="dropdown-item" (click)="limpiarCiudad(); ciudadOpen = false; $event.stopPropagation()">
+                <span class="item-main" style="font-style:italic;">Todas</span>
+              </div>
+              <div class="dropdown-item" *ngFor="let c of ciudadesFiltradas" (click)="selectCiudad(c); $event.stopPropagation()">
+                <span class="item-main">{{ c.nombreCiudad }}</span>
+                <span class="item-sub">{{ c.nombreProvincia }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group" *ngIf="reporteActivo === 'ofertas'">
+          <label><span class="material-icons text-purple text-sm">category</span> Categoría</label>
+          <div class="input-wrapper select-wrapper-native">
+            <select class="form-control" [(ngModel)]="filtrosOfertas.idCategoria">
+              <option [ngValue]="null">Todas</option>
+              <option *ngFor="let c of categorias" [ngValue]="c.idCategoria">{{ c.nombreCategoria }}</option>
+            </select>
+            <span class="material-icons chevron">expand_more</span>
+          </div>
+        </div>
+
+        <div class="form-group" *ngIf="reporteActivo === 'postulaciones'">
+          <label><span class="material-icons text-purple text-sm">category</span> Categoría</label>
+          <div class="input-wrapper select-wrapper-native">
+            <select class="form-control" [(ngModel)]="filtrosPostulaciones.idCategoria">
+              <option [ngValue]="null">Todas</option>
+              <option *ngFor="let c of categorias" [ngValue]="c.idCategoria">{{ c.nombreCategoria }}</option>
+            </select>
+            <span class="material-icons chevron">expand_more</span>
+          </div>
+        </div>
+
+        <div class="form-group" *ngIf="reporteActivo === 'ofertas'">
+          <label><span class="material-icons text-teal text-sm">computer</span> Modalidad</label>
+          <div class="input-wrapper select-wrapper-native">
+            <select class="form-control" [(ngModel)]="filtrosOfertas.idModalidad">
+              <option [ngValue]="null">Todas</option>
+              <option *ngFor="let m of modalidades" [ngValue]="m.idModalidad">{{ m.nombreModalidad }}</option>
+            </select>
+            <span class="material-icons chevron">expand_more</span>
+          </div>
+        </div>
+
+        <div class="form-group" *ngIf="reporteActivo === 'postulaciones'">
+          <label><span class="material-icons text-teal text-sm">computer</span> Modalidad</label>
+          <div class="input-wrapper select-wrapper-native">
+            <select class="form-control" [(ngModel)]="filtrosPostulaciones.idModalidad">
+              <option [ngValue]="null">Todas</option>
+              <option *ngFor="let m of modalidades" [ngValue]="m.idModalidad">{{ m.nombreModalidad }}</option>
+            </select>
+            <span class="material-icons chevron">expand_more</span>
+          </div>
+        </div>
+
+        <div class="form-group" *ngIf="reporteActivo === 'ofertas'">
+          <label><span class="material-icons text-orange text-sm">schedule</span> Jornada</label>
+          <div class="input-wrapper select-wrapper-native">
+            <select class="form-control" [(ngModel)]="filtrosOfertas.idJornada">
+              <option [ngValue]="null">Todas</option>
+              <option *ngFor="let j of jornadas" [ngValue]="j.idJornada">{{ j.nombreJornada }}</option>
+            </select>
+            <span class="material-icons chevron">expand_more</span>
+          </div>
+        </div>
+
+        <div class="form-group" *ngIf="reporteActivo === 'ofertas'">
+          <label>Estado de oferta</label>
+          <div class="input-wrapper select-wrapper-native">
+            <select class="form-control" [(ngModel)]="filtrosOfertas.estadoOferta">
+              <option value="">Todos</option>
+              <option *ngFor="let e of estadosOfertas" [value]="e">{{ e | titlecase }}</option>
+            </select>
+            <span class="material-icons chevron">expand_more</span>
+          </div>
+        </div>
+
+        <div class="form-group" *ngIf="reporteActivo === 'postulaciones'">
+          <label>Estado de postulación</label>
+          <div class="input-wrapper select-wrapper-native">
+            <select class="form-control" [(ngModel)]="filtrosPostulaciones.estadoValidacion">
+              <option value="">Todos</option>
+              <option *ngFor="let e of estadosPostulacion" [value]="e">{{ e }}</option>
+            </select>
+            <span class="material-icons chevron">expand_more</span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Fecha desde</label>
+          <input *ngIf="reporteActivo === 'ofertas'" type="date" class="form-control" [(ngModel)]="filtrosOfertas.fechaInicio" [max]="filtrosOfertas.fechaFin || hoyISO">
+          <input *ngIf="reporteActivo === 'postulaciones'" type="date" class="form-control" [(ngModel)]="filtrosPostulaciones.fechaInicio" [max]="filtrosPostulaciones.fechaFin || hoyISO">
+        </div>
+
+        <div class="form-group">
+          <label>Fecha hasta</label>
+          <input *ngIf="reporteActivo === 'ofertas'" type="date" class="form-control" [(ngModel)]="filtrosOfertas.fechaFin" [min]="filtrosOfertas.fechaInicio" [max]="hoyISO">
+          <input *ngIf="reporteActivo === 'postulaciones'" type="date" class="form-control" [(ngModel)]="filtrosPostulaciones.fechaFin" [min]="filtrosPostulaciones.fechaInicio" [max]="hoyISO">
+        </div>
+
+        <div class="form-group" *ngIf="reporteActivo === 'ofertas'">
+          <label>Salario mínimo</label>
+          <input type="number" class="form-control" [(ngModel)]="filtrosOfertas.salarioMin" min="0" step="50" placeholder="Opcional">
+        </div>
+
+        <div class="form-group" *ngIf="reporteActivo === 'ofertas'">
+          <label>Salario máximo</label>
+          <input type="number" class="form-control" [(ngModel)]="filtrosOfertas.salarioMax" min="0" step="50" placeholder="Opcional">
+        </div>
+      </div>
+
+      <div class="validation-errors fade-in" *ngIf="erroresFiltros.length > 0">
+        <div class="error-item" *ngFor="let err of erroresFiltros">
+          <span class="material-icons">warning</span> {{ err }}
+        </div>
+      </div>
+    </div>
+
+    <div class="section-card filters-panel usuarios-hint" *ngIf="reporteActivo === 'usuarios'">
+      <div class="usuarios-hint-content">
+        <span class="material-icons">groups</span>
+        <p>Este reporte muestra el panorama actual de usuarios registrados: totales por rol, estado de validación y listado detallado.</p>
+      </div>
+    </div>
+
+    <div class="generate-bar">
+      <button type="button" class="btn-secondary" (click)="limpiarFiltros()">
+        <span class="material-icons">filter_alt_off</span> Limpiar filtros
+      </button>
+      <button type="button" class="btn-generar" (click)="generarReporte()" [disabled]="cargando">
+        <span class="material-icons">{{ cargando ? 'sync' : 'play_circle' }}</span>
+        {{ cargando ? 'Generando...' : 'Generar reporte' }}
+      </button>
+    </div>
+
+    <!-- Resultados -->
+    <ng-container *ngIf="reporteGenerado && !cargando">
+
+      <div class="kpi-strip" *ngIf="reporteActivo === 'usuarios' && statsUsuarios">
+        <div class="kpi-card">
+          <span class="kpi-value">{{ statsUsuarios['totalUsuarios'] }}</span>
+          <span class="kpi-label">Total usuarios</span>
+        </div>
+        <div class="kpi-card kpi-green">
+          <span class="kpi-value">{{ statsUsuarios['usuariosActivos'] }}</span>
+          <span class="kpi-label">Activos</span>
+        </div>
+        <div class="kpi-card kpi-purple">
+          <span class="kpi-value">{{ statsUsuarios['administradores'] }}</span>
+          <span class="kpi-label">Administradores</span>
+        </div>
+        <div class="kpi-card kpi-blue">
+          <span class="kpi-value">{{ statsUsuarios['empresas'] }}</span>
+          <span class="kpi-label">Empresas</span>
+        </div>
+        <div class="kpi-card kpi-teal">
+          <span class="kpi-value">{{ statsUsuarios['usuariosNormales'] }}</span>
+          <span class="kpi-label">Postulantes</span>
+        </div>
+        <div class="kpi-card kpi-orange">
+          <span class="kpi-value">{{ statsUsuarios['registrosHoy'] }}</span>
+          <span class="kpi-label">Registros hoy</span>
+        </div>
+      </div>
+
+      <div class="kpi-strip" *ngIf="reporteActivo !== 'usuarios'">
+        <div class="kpi-card kpi-primary">
+          <span class="kpi-value">{{ resultados.length }}</span>
+          <span class="kpi-label">Registros encontrados</span>
+        </div>
+        <div class="kpi-card kpi-purple">
+          <span class="kpi-value">{{ graficos[0]?.datos?.length ?? 0 }}</span>
+          <span class="kpi-label">Categorías / estados</span>
+        </div>
+        <div class="kpi-card kpi-pink">
+          <span class="kpi-value">{{ graficos[1]?.datos?.length ?? 0 }}</span>
+          <span class="kpi-label">Ciudades</span>
+        </div>
+      </div>
+
+      <div class="results-toolbar">
+        <div class="view-toggle">
+          <button type="button" [class.active]="vistaResultado === 'graficos'" (click)="mostrarVista('graficos')">
+            <span class="material-icons">bar_chart</span> Gráficos
+          </button>
+          <button type="button" [class.active]="vistaResultado === 'tabla'" (click)="mostrarVista('tabla')">
+            <span class="material-icons">table_rows</span> Tabla detalle
+          </button>
+        </div>
+        <div class="export-group">
+          <button type="button" class="btn-export btn-excel" (click)="exportarExcel()">
+            <span class="material-icons">download</span> Excel
+          </button>
+          <button type="button" class="btn-export btn-pdf" (click)="exportarPDF()">
+            <span class="material-icons">picture_as_pdf</span> PDF
+          </button>
+        </div>
+      </div>
+
+      <!-- Gráficos -->
+      <div class="section-card" *ngIf="vistaResultado === 'graficos'" id="charts-export-area">
+        <div class="charts-grid" *ngIf="graficos.length > 0">
+          <div class="chart-card">
+            <h4 class="chart-title"><span class="material-icons">donut_large</span> {{ graficos[0]?.titulo }}</h4>
+            <div class="chart-canvas-wrapper chart-canvas-wrapper--doughnut">
+              <canvas id="chart-0"></canvas>
+            </div>
+          </div>
+          <div class="chart-card" *ngIf="graficos.length > 2">
+            <h4 class="chart-title"><span class="material-icons">leaderboard</span> {{ graficos[2]?.titulo }}</h4>
+            <div class="chart-canvas-wrapper chart-canvas-wrapper--vbar">
+              <canvas id="chart-2"></canvas>
+            </div>
+          </div>
+          <div class="chart-card chart-full-width" *ngIf="graficos.length > 1">
+            <h4 class="chart-title"><span class="material-icons">location_on</span> {{ graficos[1]?.titulo }}</h4>
+            <div class="chart-canvas-wrapper chart-canvas-wrapper--hbar">
+              <canvas id="chart-1"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tabla -->
+      <div class="section-card" *ngIf="vistaResultado === 'tabla'">
+        <div class="section-header compact">
+          <div class="header-title-wrapper">
+            <span class="material-icons text-blue">table_chart</span>
+            <h3>Detalle del reporte</h3>
+            <span class="results-badge">{{ resultados.length }} filas · {{ columnas.length }} columnas</span>
+          </div>
+        </div>
+        <div class="table-responsive">
+          <table class="modern-table">
+            <thead>
+              <tr>
+                <th *ngFor="let col of columnas">{{ formatearColumna(col) }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let fila of resultadosPaginados">
+          <td *ngFor="let col of columnas" [title]="formatearValor(fila[col], col)">
+            {{ formatearValor(fila[col], col) }}
+          </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="pagination-wrapper" *ngIf="totalPaginas > 1">
+          <span class="pagination-info">Página {{ paginaActual }} de {{ totalPaginas }}</span>
+          <div class="pagination-controls">
+            <button class="btn-page" (click)="cambiarPagina(paginaActual - 1)" [disabled]="paginaActual === 1">
+              <span class="material-icons">chevron_left</span>
+            </button>
+            <button class="btn-page" (click)="cambiarPagina(paginaActual + 1)" [disabled]="paginaActual === totalPaginas">
+              <span class="material-icons">chevron_right</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </ng-container>
+
+    <div class="empty-state fade-in" *ngIf="!reporteGenerado && !cargando">
+      <div class="empty-icon-box">
+        <span class="material-icons">analytics</span>
+      </div>
+      <h3>Configure y genere el reporte</h3>
+      <p>Ajuste los filtros si lo desea y pulse <strong>Generar reporte</strong> para ver gráficos y datos.</p>
+    </div>
+
+    <div class="loading-container" *ngIf="cargando">
+      <div class="spinner"></div>
+      <p>Preparando su reporte...</p>
+    </div>
+  </section>
+</div>

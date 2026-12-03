@@ -1,0 +1,213 @@
+<div class="plantilla-container">
+  <div *ngIf="cargando" class="loading-state">
+    <div class="spinner"></div>
+    <p>Cargando plantillas...</p>
+  </div>
+
+  <div *ngIf="!cargando && plantillas.length > 0" class="content-wrapper">
+
+    <div class="card-section">
+      <button type="button" class="card-header-toggle" (click)="toggleSeccion('plantillas')">
+        <div class="header-title-group">
+          <h2>📋 Plantillas Disponibles</h2>
+        </div>
+        <span class="material-icons text-muted">{{ mostrarSeccionPlantillas ? 'expand_less' : 'expand_more' }}</span>
+      </button>
+
+      <div class="card-body" *ngIf="mostrarSeccionPlantillas">
+        <div class="table-responsive">
+          <table class="pro-table">
+            <thead>
+            <tr>
+              <th>Tipo de Correo</th>
+              <th>Título / Asunto</th>
+              <th>Última Modificación</th>
+              <th style="text-align: right;">Acción</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr *ngFor="let plantilla of plantillasPaginadas"
+                [class.active-row]="plantillaSeleccionada?.idPlantilla === plantilla.idPlantilla"
+                (click)="seleccionarPlantilla(plantilla)">
+              <td>
+                <span class="badge-tipo">{{ plantilla.tipo }}</span>
+              </td>
+              <td class="td-titulo">{{ plantilla.titulo }}</td>
+              <td class="td-fecha">{{ formatearFecha(plantilla.fechaModificacion) }}</td>
+              <td style="text-align: right;">
+                <button class="btn-table-action" [class.btn-active]="plantillaSeleccionada?.idPlantilla === plantilla.idPlantilla">
+                  {{ plantillaSeleccionada?.idPlantilla === plantilla.idPlantilla ? 'Editando...' : 'Editar' }}
+                  <span class="material-icons" style="font-size: 16px;">
+                      {{ plantillaSeleccionada?.idPlantilla === plantilla.idPlantilla ? 'edit' : 'chevron_right' }}
+                    </span>
+                </button>
+              </td>
+            </tr>
+            </tbody>
+          </table>
+
+          <div class="pagination-container" *ngIf="plantillas.length > 0">
+            <div class="pagination-info">
+              Mostrando {{ (currentPage - 1) * itemsPerPage + 1 }} -
+              {{ (currentPage * itemsPerPage) > plantillas.length ? plantillas.length : (currentPage * itemsPerPage) }}
+              de {{ plantillas.length }}
+            </div>
+
+            <div class="pagination-controls">
+              <button class="btn-page" [disabled]="currentPage === 1" (click)="irPrimeraPagina()">|&lt;</button>
+              <button class="btn-page" [disabled]="currentPage === 1" (click)="paginaAnterior()">&lt;</button>
+
+              <button class="btn-page active">{{ currentPage }}</button>
+
+              <button class="btn-page" [disabled]="currentPage === totalPages" (click)="paginaSiguiente()">&gt;</button>
+              <button class="btn-page" [disabled]="currentPage === totalPages" (click)="irUltimaPagina()">&gt;|</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div *ngIf="plantillaSeleccionada" class="card-section">
+      <button type="button" class="card-header-toggle" (click)="toggleSeccion('editar')">
+        <div class="header-title-group">
+          <h2>✏️ Editar Plantilla: <span style="color: var(--primary); font-weight: 600;">{{ plantillaSeleccionada.tipo }}</span></h2>
+        </div>
+        <span class="material-icons text-muted">{{ mostrarSeccionEditar ? 'expand_less' : 'expand_more' }}</span>
+      </button>
+
+      <div class="card-body" *ngIf="mostrarSeccionEditar">
+        <div *ngIf="mensajeExito" class="message-exito">{{ mensajeExito }}</div>
+        <div *ngIf="mensajeError" class="message-error">{{ mensajeError }}</div>
+
+        <div class="form-group">
+          <label>Asunto del Correo (Título):</label>
+          <input type="text" [(ngModel)]="tituloEditado" [disabled]="guardando" class="input-field" placeholder="Título de la plantilla">
+        </div>
+
+        <div class="form-group">
+          <label>Cuerpo del Correo (Contenido):</label>
+          <div class="variables-protegidas" *ngIf="variablesProtegidas.length > 0">
+            <span class="variables-label">⚠️ Variables detectadas que NO debes borrar:</span>
+            <div class="chips-container">
+              <span *ngFor="let v of variablesProtegidas" class="chip-variable">{{ v }}</span>
+            </div>
+          </div>
+
+          <div class="editor-wrapper">
+            <div #editorRef class="contenido-editor" [class.disabled]="guardando" [attr.contenteditable]="!guardando"></div>
+          </div>
+          <div class="input-helper-restriccion">
+            🔒 Las variables entre llaves son obligatorias. Solo edita el texto a su alrededor.
+          </div>
+        </div>
+
+        <div class="action-buttons">
+          <button (click)="guardarCambios()" [disabled]="guardando" class="btn btn-guardar">
+            {{ guardando ? '💾 Guardando...' : '💾 Guardar Cambios' }}
+          </button>
+          <button (click)="cancelarCambios()" [disabled]="guardando" class="btn btn-cancelar">
+            ↺ Deshacer Cambios
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div *ngIf="plantillaSeleccionada" class="card-section">
+      <button type="button" class="card-header-toggle" (click)="toggleSeccion('historial')">
+        <div class="header-title-group">
+          <h2>📊 Historial de Cambios</h2>
+        </div>
+        <span class="material-icons text-muted">{{ mostrarSeccionHistorial ? 'expand_less' : 'expand_more' }}</span>
+      </button>
+
+      <p class="section-desc">Selecciona un registro para ver el comparativo de los cambios:</p>
+
+      <div *ngIf="historial.length === 0" class="empty-state">
+        <span class="material-icons" style="font-size: 3rem; opacity: 0.5;">history_toggle_off</span>
+        <p>Sin cambios registrados aún</p>
+      </div>
+
+      <div class="table-responsive" *ngIf="historial.length > 0">
+        <table class="pro-table">
+          <thead>
+          <tr>
+            <th>Fecha</th>
+            <th>Acción</th>
+            <th>Administrador</th>
+            <th style="text-align: right;">Detalles</th>
+          </tr>
+          </thead>
+          <tbody>
+          <ng-container *ngFor="let item of historial; let i = index">
+
+            <tr (click)="toggleFilaHistorial(i)" style="cursor: pointer;" [class.active-row]="filaExpandidaIndex === i">
+              <td class="td-fecha">{{ formatearFecha(item.fechaCreacion) }}</td>
+              <td>
+    <span class="status-badge" style="background: #e0f2fe; color: #0369a1; border-radius: 4px; padding: 2px 6px;">
+      {{ item.accion }}
+    </span>
+              </td>
+              <td>{{ item.adminNombre }} <span class="text-muted" style="font-size: 0.8rem;">({{ item.adminEmail }})</span></td>
+              <td style="text-align: right; color: var(--primary);">
+                <div style="display: flex; justify-content: flex-end; align-items: center; gap: 15px;">
+
+                  <button class="btn-outline" (click)="generarConstanciaPdf(item, $event)"
+                          style="display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; font-size: 0.75rem; border: 1px solid var(--border-color); border-radius: 4px; background: transparent; cursor: pointer; color: var(--text-main);">
+                    <span class="material-icons" style="font-size: 14px; color: #ef4444;">picture_as_pdf</span>
+                    PDF
+                  </button>
+
+                  <span class="material-icons">{{ filaExpandidaIndex === i ? 'expand_less' : 'visibility' }}</span>
+                </div>
+              </td>
+            </tr>
+
+            <tr *ngIf="filaExpandidaIndex === i" class="expanded-row">
+              <td colspan="4" class="p-0">
+                <div class="diff-wrapper">
+
+                  <div class="diff-section" *ngIf="item.tituloAnterior !== item.tituloNuevo">
+                    <h4 class="diff-title">✏️ Cambio en el Asunto/Título</h4>
+                    <div class="diff-grid">
+                      <div class="diff-box anterior">
+                        <span class="diff-badge">Anterior</span>
+                        <p>{{ item.tituloAnterior || '(Vacío)' }}</p>
+                      </div>
+                      <div class="diff-icon"><span class="material-icons">arrow_forward</span></div>
+                      <div class="diff-box nuevo">
+                        <span class="diff-badge">Nuevo</span>
+                        <p>{{ item.tituloNuevo || '(Vacío)' }}</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="diff-section mt-3" *ngIf="item.contenidoAnterior !== item.contenidoNuevo">
+                    <h4 class="diff-title">📝 Cambio en el Cuerpo del Correo</h4>
+                    <div class="diff-grid">
+                      <div class="diff-box anterior">
+                        <span class="diff-badge">Anterior</span>
+                        <div class="diff-content" [innerHTML]="item.contenidoAnterior || '(Vacío)'"></div>
+                      </div>
+                      <div class="diff-icon"><span class="material-icons">arrow_forward</span></div>
+                      <div class="diff-box nuevo">
+                        <span class="diff-badge">Nuevo</span>
+                        <div class="diff-content" [innerHTML]="item.contenidoNuevo || '(Vacío)'"></div>
+                      </div>
+                    </div>
+                  </div>
+
+                </div>
+              </td>
+            </tr>
+          </ng-container>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+
+  <div *ngIf="!cargando && plantillas.length === 0" class="empty-state">
+    <p>No hay plantillas disponibles</p>
+  </div>
+</div>

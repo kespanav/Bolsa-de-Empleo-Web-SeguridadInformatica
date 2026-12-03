@@ -1,0 +1,95 @@
+<main class="main-content">
+
+  <header class="page-header">
+    <h2>Revisión de Postulantes</h2>
+    <p>Selecciona una oferta para evaluar a los candidatos que han aplicado.</p>
+  </header>
+
+  <div class="layout-wrapper fade-in">
+
+    <aside class="sidebar-filters">
+      <div class="filter-header">
+        <span class="material-icons">tune</span>
+        <h3>Filtros</h3>
+      </div>
+
+      <div class="filter-group">
+        <label>Buscar vacante</label>
+        <div class="search-input-wrapper">
+          <span class="material-icons icon-search">search</span>
+          <input type="text" [(ngModel)]="textoBusqueda" placeholder="Título o palabra clave...">
+        </div>
+      </div>
+
+      <div class="filter-group">
+        <label>Estado de la oferta</label>
+        <div class="select-wrapper">
+          <select [(ngModel)]="filtroEstado">
+            <option value="Todos">Todas las ofertas</option>
+            <option value="activa">Activas / Aprobadas</option>
+            <option value="cerrada">Cerradas</option>
+          </select>
+          <span class="material-icons select-icon">expand_more</span>
+        </div>
+      </div>
+
+      <button class="btn-clear-filters" (click)="limpiarFiltros()">
+        Limpiar Filtros
+      </button>
+    </aside>
+
+    <section class="main-offers-content">
+
+      <div class="action-bar">
+        <div class="stats-text">
+          Mostrando <strong>{{ ofertasFiltradas.length }}</strong> ofertas para revisión
+        </div>
+      </div>
+
+      <div class="offers-grid">
+
+        <div *ngIf="ofertasFiltradas.length === 0" class="no-data">
+          <span class="material-icons">inbox</span>
+          <p>No se encontraron ofertas con estos filtros.</p>
+        </div>
+
+        <div class="offer-card" *ngFor="let oferta of ofertasFiltradas">
+
+          <div class="card-content">
+            <div class="card-header-row">
+              <h3>{{ oferta.titulo }}</h3>
+              <span class="status-badge"
+                    [ngClass]="oferta.estadoOferta === 'activa' || oferta.estadoOferta === 'aprobado' ? 'badge-active' : 'badge-closed'">
+                {{ oferta.estadoOferta === 'activa' || oferta.estadoOferta === 'aprobado' ? 'Aprobado' : 'Cerrada' }}
+              </span>
+            </div>
+
+            <div class="details-row mt-2">
+              <span class="detail-item">
+                <span class="material-icons icon-detail">event</span> Cierra: {{ oferta.fechaCierre || 'Sin fecha' }}
+              </span>
+              <span class="detail-item">
+                <span class="material-icons icon-detail">location_on</span> {{ oferta.ciudad || 'Por definir' }}
+              </span>
+            </div>
+          </div>
+
+          <div class="review-actions">
+            <div class="applicant-count" [ngClass]="{'has-applicants': oferta.postulantes > 0}">
+              <span class="count-number">{{ oferta.postulantes || 0 }}</span>
+              <span class="count-label">CANDIDATOS</span>
+            </div>
+
+            <button class="btn-manage"
+                    [class.btn-disabled]="oferta.postulantes == 0"
+                    [disabled]="oferta.postulantes == 0"
+                    (click)="verCandidatos(oferta.idOferta)">
+              Ver Perfiles <span class="material-icons text-sm ml-1">arrow_forward</span>
+            </button>
+          </div>
+
+        </div>
+      </div>
+    </section>
+  </div>
+</main>

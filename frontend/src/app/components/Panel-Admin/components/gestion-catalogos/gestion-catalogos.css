@@ -1,0 +1,183 @@
+/* ===== CONTENEDOR PRINCIPAL ===== */
+.page-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 2rem;
+  font-family: 'Inter', system-ui, sans-serif;
+  color: #0f172a;
+  background-color: transparent;
+}
+
+/* ===== ENCABEZADO ===== */
+.page-header { margin-bottom: 2rem; }
+.header-text h1 { font-size: 1.8rem; font-weight: 800; color: #0f172a; display: flex; align-items: center; gap: 12px; margin: 0 0 5px 0; letter-spacing: -0.5px; }
+.header-icon-main { color: #4f46e5; font-size: 2.2rem !important; }
+.page-description { color: #64748b; font-size: 0.95rem; margin: 0; }
+
+/* Utilidades */
+.text-blue { color: #3b82f6; }
+.text-purple { color: #8b5cf6; }
+.text-indigo { color: #6366f1; }
+.text-green { color: #10b981; }
+.text-orange { color: #f59e0b; }
+.text-teal { color: #14b8a6; }
+.text-rose { color: #f43f5e; }
+.text-muted { color: #94a3b8; }
+.text-sm { font-size: 1rem !important; }
+.flex-1 { flex: 1; }
+.mt-3 { margin-top: 1.5rem; }
+.action-right { display: flex; justify-content: flex-end; }
+
+/* Animaciones */
+.fade-in { animation: fadeIn 0.4s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+/* Alertas */
+.alert { padding: 1rem 1.2rem; border-radius: 10px; display: flex; align-items: center; gap: 10px; margin-bottom: 1.5rem; font-weight: 600; font-size: 0.95rem; }
+.alert-success { background: #f0fdf4; color: #166534; border: 1px solid #bbf7d0; }
+.alert-error { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+
+/* ===== TABS (NAVEGACIÓN) ===== */
+.tabs-container {
+  display: flex;
+  gap: 8px;
+  background: white;
+  padding: 8px;
+  padding-bottom: 12px; /* Un poco de aire abajo para la barrita de scroll */
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+  overflow-x: auto;
+  margin-bottom: 2rem;
+  /* Scrollbar moderno para Firefox */
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
+}
+
+/* Scrollbar moderno para Chrome, Edge y Safari */
+.tabs-container::-webkit-scrollbar { height: 6px; }
+.tabs-container::-webkit-scrollbar-track { background: transparent; }
+.tabs-container::-webkit-scrollbar-thumb { background-color: #cbd5e1; border-radius: 10px; }
+
+.tab-button {
+  background: transparent; border: none; color: #64748b; padding: 0.8rem 1.2rem;
+  border-radius: 8px; font-weight: 600; font-size: 0.95rem; cursor: pointer;
+  display: flex; align-items: center; gap: 8px; transition: all 0.2s;
+  white-space: nowrap;
+  flex-shrink: 0; /* Evita que el botón se aplaste */
+}
+.tab-button:hover { background: #f8fafc; color: #0f172a; }
+.tab-button.active { background: #eff6ff; color: #2563eb; font-weight: 700; }
+.tab-button .material-icons { font-size: 1.2rem; }
+
+/* ===== SECTION CARD ===== */
+.section-card {
+  background: white; border-radius: 16px; padding: 2rem; border: 1px solid #e2e8f0;
+  box-shadow: 0 4px 6px -1px rgba(0,0,0,0.03);
+}
+
+.section-header { display: flex; align-items: center; gap: 12px; margin-bottom: 2rem; padding-bottom: 1rem; border-bottom: 1px solid #f1f5f9; }
+.icon-box-title { width: 40px; height: 40px; background: #f8fafc; border-radius: 10px; display: flex; align-items: center; justify-content: center; }
+.section-header h3 { font-size: 1.3rem; font-weight: 800; color: #0f172a; margin: 0; }
+
+/* ===== FORMULARIOS ===== */
+.form-inline { display: flex; gap: 1rem; align-items: flex-end; margin-bottom: 2rem; }
+.form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+
+.form-group { display: flex; flex-direction: column; }
+.form-group label { color: #475569; font-size: 0.85rem; font-weight: 700; margin-bottom: 6px; }
+
+.input-wrapper { position: relative; display: flex; align-items: center; }
+.input-wrapper .material-icons:not(.chevron) { position: absolute; left: 12px; font-size: 1.2rem; pointer-events: none; }
+.input-wrapper .chevron { position: absolute; right: 12px; color: #94a3b8; pointer-events: none; }
+
+.form-control {
+  width: 100%; padding: 0.7rem 1rem 0.7rem 2.5rem; border: 1px solid #cbd5e1; border-radius: 10px;
+  font-size: 0.95rem; color: #0f172a; outline: none; transition: all 0.2s; background: white; font-family: inherit;
+}
+.select-wrapper .form-control { padding-left: 1rem; padding-right: 2.5rem; appearance: none; cursor: pointer; }
+.form-control:focus { border-color: #4f46e5; box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1); }
+
+/* Filtros y Cajas Especiales */
+.filter-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 1.2rem; margin-bottom: 2rem; display: flex; align-items: center; gap: 1rem; }
+.filter-label { font-weight: 600; color: #334155; display: flex; align-items: center; gap: 6px; margin: 0; white-space: nowrap;}
+.form-add-box { background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 12px; padding: 1.5rem; margin-bottom: 2.5rem; }
+.box-title { margin: 0 0 1rem 0; font-size: 1.1rem; color: #0f172a; font-weight: 700;}
+
+/* ===== BOTONES ===== */
+.btn-primary {
+  background: #4f46e5; color: white; border: none; padding: 0.7rem 1.5rem; border-radius: 10px;
+  font-weight: 600; font-size: 0.95rem; cursor: pointer; display: flex; align-items: center; gap: 8px; transition: all 0.2s; height: 42px;
+}
+.btn-primary:hover:not(:disabled) { background: #4338ca; box-shadow: 0 4px 12px rgba(79, 70, 229, 0.2); transform: translateY(-1px); }
+
+.btn-action-icon {
+  background: transparent; border: 1px solid transparent; width: 36px; height: 36px; border-radius: 8px;
+  display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.2s; color: #94a3b8;
+}
+.btn-action-icon.delete:hover { background: #fef2f2; color: #dc2626; border-color: #fecaca; }
+
+/* ===== LISTA DE ITEMS (CON SCROLL VERTICAL) ===== */
+.items-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  /* Altura máxima calculada para unos ~5 items (aprox 400px) */
+  max-height: 420px;
+  overflow-y: auto; /* Activa el scroll vertical si se pasa del alto máximo */
+  padding-right: 8px; /* Un poquito de espacio para que el scroll no choque con el borde de la tarjeta */
+
+  /* Scrollbar moderno para Firefox */
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
+}
+
+/* Scrollbar moderno para Chrome, Edge y Safari */
+.items-list::-webkit-scrollbar {
+  width: 6px;
+}
+.items-list::-webkit-scrollbar-track {
+  background: transparent;
+}
+.items-list::-webkit-scrollbar-thumb {
+  background-color: #cbd5e1;
+  border-radius: 10px;
+}
+
+/* Resto de los estilos de item-card que ya tenías */
+.item-card {
+  background: white; border: 1px solid #e2e8f0; border-radius: 12px; padding: 1rem 1.5rem;
+  display: flex; justify-content: space-between; align-items: center; transition: all 0.2s ease;
+}
+.item-card:hover { border-color: #cbd5e1; box-shadow: 0 4px 6px rgba(0,0,0,0.02); transform: translateX(2px); }
+
+.item-info { display: flex; align-items: center; gap: 15px; flex: 1; }
+.item-icon { font-size: 1.5rem !important; background: #f8fafc; padding: 8px; border-radius: 8px; }
+.item-details { display: flex; flex-direction: column; gap: 2px; }
+.item-name { color: #1e293b; font-weight: 700; font-size: 1rem; }
+.item-subtitle { color: #64748b; font-size: 0.8rem; font-weight: 600; display: flex; align-items: center; gap: 4px;}
+/* ===== ESTADOS VACÍOS ===== */
+.empty-state { text-align: center; padding: 3rem 1rem; color: #94a3b8; background: #f8fafc; border-radius: 12px; border: 1px dashed #cbd5e1; }
+.empty-state .material-icons { font-size: 3rem; color: #cbd5e1; margin-bottom: 0.5rem; }
+.empty-state p { margin: 0; font-size: 0.95rem; font-weight: 500; }
+
+.input-invalid {
+  border-color: #ef4444 !important;
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.15) !important;
+}
+
+.error-msg {
+  display: block;
+  font-size: 0.82rem;
+  color: #dc2626;
+  margin-top: 0.35rem;
+  font-weight: 500;
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 768px) {
+  .page-container { padding: 1rem; }
+  .form-inline { flex-direction: column; align-items: stretch; }
+  .btn-primary { justify-content: center; }
+  .form-grid-2 { grid-template-columns: 1fr; }
+  .filter-box { flex-direction: column; align-items: stretch; }
+}

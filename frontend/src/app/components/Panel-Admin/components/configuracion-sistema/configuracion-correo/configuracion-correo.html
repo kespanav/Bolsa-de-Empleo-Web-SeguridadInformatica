@@ -1,0 +1,267 @@
+<!-- configuracion-correo.html -->
+<div class="config-module fade-in">
+  <div style="margin-bottom: 2rem;">
+    <h1 style="font-size: 1.8rem; font-weight: 800; color: var(--text-main); margin-bottom: 4px;">Configuración de Correo</h1>
+    <p style="color: var(--text-muted); margin: 0; font-size: 1rem;">Gestiona la configuración SMTP y audita los cambios del sistema.</p>
+  </div>
+
+  <div *ngIf="cargando" class="loading-state">
+    <span class="material-icons text-indigo icon-spin" style="font-size: 3rem;">sync</span>
+    <p style="margin-top: 1rem; font-weight: 700; color: var(--text-muted);">Cargando configuración...</p>
+  </div>
+
+  <ng-container *ngIf="!cargando && configuracion">
+    <!-- Tarjeta 1: Configuración Actual -->
+    <div class="pro-card card-info">
+      <div class="card-header-flex card-header-clickable" (click)="toggleSection('config')">
+        <div class="title-group">
+          <div class="icon-container bg-cyan-light text-cyan">
+            <span class="material-icons icon-large">mark_email_read</span>
+          </div>
+          <div>
+            <h2 class="text-cyan-dark">Configuración Actual</h2>
+            <p class="subtitle-text">Datos activos en el sistema para el envío de notificaciones.</p>
+          </div>
+        </div>
+        <span class="material-icons text-muted">
+          {{ openSection === 'config' ? 'expand_less' : 'expand_more' }}
+        </span>
+      </div>
+
+      <div *ngIf="openSection === 'config'">
+        <div class="info-row">
+          <label>Correo Remitente (FROM):</label>
+          <div class="info-value">{{ configuracion.valor }}</div>
+        </div>
+        <div class="info-row">
+          <label>Estado del Servicio:</label>
+          <div class="badge-activo">
+            <span class="material-icons" style="font-size: 16px;">{{ configuracion.activo ? 'check_circle' : 'cancel' }}</span>
+            {{ configuracion.activo ? 'Activo y Operativo' : 'Inactivo' }}
+          </div>
+        </div>
+        <div class="info-row">
+          <label>Última Modificación:</label>
+          <div style="color: var(--text-muted); font-weight: 600;">{{ formatearFecha(configuracion.fechaModificacion) }}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tarjeta 2: Probar Conexión -->
+    <div class="pro-card card-success">
+      <div class="card-header-flex card-header-clickable" (click)="toggleSection('test')">
+        <div class="title-group">
+          <div class="icon-container bg-green-light text-green">
+            <span class="material-icons icon-large">science</span>
+          </div>
+          <div>
+            <h2 class="text-green-dark">Probar Conexión</h2>
+            <p class="subtitle-text">Verifica que las credenciales funcionen enviando un correo de prueba.</p>
+          </div>
+        </div>
+        <span class="material-icons text-muted">
+          {{ openSection === 'test' ? 'expand_less' : 'expand_more' }}
+        </span>
+      </div>
+
+      <div *ngIf="openSection === 'test'">
+        <div *ngIf="mensajePrueba" class="alert" [ngClass]="tipoPrueba === 'exito' ? 'alert-success' : 'alert-error'">
+          <span class="material-icons">{{ tipoPrueba === 'exito' ? 'check_circle' : 'error' }}</span>
+          {{ mensajePrueba }}
+        </div>
+
+        <div class="form-group" style="margin-bottom: 0;">
+          <label>Dirección de destino para la prueba:</label>
+          <div class="input-wrapper" style="display: flex; gap: 1rem;">
+            <div style="position: relative; flex: 1;">
+              <span class="material-icons input-icon text-green" style="top: 12px;">forward_to_inbox</span>
+              <input type="email" [(ngModel)]="correoParaPrueba" placeholder="usuario@ejemplo.com" [disabled]="enviandoPrueba" class="form-control">
+            </div>
+            <button (click)="probarCorreo()" [disabled]="enviandoPrueba" class="btn-success">
+              <span class="material-icons" [class.icon-spin]="enviandoPrueba">{{ enviandoPrueba ? 'sync' : 'send' }}</span>
+              {{ enviandoPrueba ? 'Enviando...' : 'Enviar Prueba' }}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tarjeta 3: Actualizar Credenciales SMTP -->
+    <div class="pro-card card-primary">
+      <div class="card-header-flex card-header-clickable" (click)="toggleSection('update')">
+        <div class="title-group">
+          <div class="icon-container bg-indigo-light text-indigo">
+            <span class="material-icons icon-large">manage_accounts</span>
+          </div>
+          <div>
+            <h2 class="text-indigo-dark">Actualizar Credenciales SMTP</h2>
+            <p class="subtitle-text">Modifica el correo base y el token de aplicación de Google.</p>
+          </div>
+        </div>
+        <span class="material-icons text-muted">
+          {{ openSection === 'update' ? 'expand_less' : 'expand_more' }}
+        </span>
+      </div>
+
+      <div *ngIf="openSection === 'update'">
+        <div *ngIf="mensajeExito" class="alert alert-success">
+          <span class="material-icons">check_circle</span> {{ mensajeExito }}
+        </div>
+        <div *ngIf="mensajeError" class="alert alert-error">
+          <span class="material-icons">error</span> {{ mensajeError }}
+        </div>
+
+        <div class="smtp-grid">
+          <div class="form-group">
+            <label>Email de la Bolsa (Remitente)</label>
+            <div class="input-wrapper">
+              <span class="material-icons input-icon text-indigo">alternate_email</span>
+              <input type="email" [(ngModel)]="correoNuevo" placeholder="bolsa@universidad.edu.ec" [disabled]="guardando" class="form-control">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Token de Aplicación (App Password)</label>
+            <div class="input-wrapper" style="gap: 8px;">
+              <div style="position: relative; flex: 1;">
+                <span class="material-icons input-icon text-indigo" style="top: 12px;">key</span>
+                <input [type]="mostrarPassword ? 'text' : 'password'" [(ngModel)]="smtpPassword" placeholder="●●●●●●●●●●●●●●●●" [disabled]="guardando" class="form-control">
+              </div>
+              <button type="button" (click)="toggleMostrarPassword()" [disabled]="guardando" class="btn-outline" style="padding: 0 1rem; width: auto;" title="Mostrar/Ocultar">
+                <span class="material-icons">{{ mostrarPassword ? 'visibility_off' : 'visibility' }}</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="info-box">
+          <button type="button" class="info-box-header" (click)="toggleAyudaToken()">
+            <span style="display: flex; align-items: center; gap: 8px;">
+              <span class="material-icons text-indigo">help_outline</span> ¿Cómo generar el Token de Gmail?
+            </span>
+            <span class="material-icons text-muted">{{ mostrarAyudaToken ? 'expand_less' : 'expand_more' }}</span>
+          </button>
+
+          <div *ngIf="mostrarAyudaToken" class="info-box-content">
+            <ol style="margin: 0; padding-left: 1.5rem; display: flex; flex-direction: column; gap: 10px;">
+              <li>Ve a <a href="https://myaccount.google.com/apppasswords" target="_blank" style="color: var(--primary); font-weight: 800; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; background: var(--primary-light); padding: 2px 8px; border-radius: 6px; transition: background 0.2s;">Google App Passwords <span class="material-icons" style="font-size: 14px;">open_in_new</span></a></li>
+              <li>Si te lo pide, inicia sesión en tu cuenta de Google.</li>
+              <li>En la lista desplegable, selecciona <strong>Mail</strong> y tu dispositivo.</li>
+              <li>Haz clic en "Generar". Copia las 16 letras (sin espacios) y pégalas en el campo de arriba.</li>
+            </ol>
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+          <button (click)="guardarCambios()" [disabled]="guardando || !validarCorreo(correoNuevo)" class="btn-primary">
+            <span class="material-icons" [class.icon-spin]="guardando">{{ guardando ? 'sync' : 'save' }}</span>
+            {{ guardando ? 'Guardando...' : 'Guardar Cambios' }}
+          </button>
+          <button (click)="correoNuevo = configuracion.valor; smtpPassword = ''" [disabled]="guardando" class="btn-outline">
+            <span class="material-icons">undo</span> Cancelar
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tarjeta 4: Registro de Auditoría -->
+    <div class="pro-card card-info">
+
+      <div class="card-header-flex card-header-clickable" (click)="toggleSection('history')">
+        <div class="title-group">
+          <div class="icon-container bg-cyan-light text-cyan">
+            <span class="material-icons icon-large">history</span>
+          </div>
+          <div>
+            <h2 class="text-cyan-dark">Registro de Auditoría</h2>
+            <p class="subtitle-text">Historial de todas las modificaciones realizadas a la configuración.</p>
+          </div>
+        </div>
+
+        <div style="display: flex; align-items: center; gap: 15px;">
+
+          <button *ngIf="openSection === 'history' && historial.length > 0"
+                  class="btn-primary"
+                  (click)="exportarHistorialCompletoPdf(); $event.stopPropagation();"
+                  style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; font-size: 0.9rem;">
+            <span class="material-icons" style="font-size: 18px;">download</span>
+            Reporte Completo
+          </button>
+
+          <span class="material-icons text-muted">
+        {{ openSection === 'history' ? 'expand_less' : 'expand_more' }}
+      </span>
+        </div>
+      </div>
+
+      <div *ngIf="openSection === 'history'">
+        <div *ngIf="historial.length === 0" style="text-align: center; padding: 3rem; color: var(--text-muted); font-weight: 600;">
+          <span class="material-icons" style="font-size: 3rem; opacity: 0.5;">history_toggle_off</span>
+          <p>Aún no hay registros de cambios en el sistema.</p>
+        </div>
+
+        <div *ngIf="historial.length > 0" class="timeline">
+          <div *ngFor="let item of historial" class="timeline-item">
+
+            <div class="timeline-icon-wrap">
+              <div class="timeline-dot" [ngClass]="item.exitoso ? 'dot-success' : 'dot-error'">
+                <span class="material-icons">{{ item.exitoso ? 'check' : 'close' }}</span>
+              </div>
+            </div>
+
+            <div class="timeline-content">
+              <div class="timeline-header">
+                <div class="timeline-title">{{ item.accion }}</div>
+                <div class="timeline-date">{{ formatearFecha(item.fechaCreacion) }}</div>
+              </div>
+
+              <div style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 10px;">
+                Modificado por: <strong style="color: var(--text-main);">{{ item.adminNombre }}</strong> ({{ item.adminEmail }})
+              </div>
+
+              <div class="cambio-valores">
+                <div class="valor-caja">
+                  <strong>Anterior:</strong>
+                  <code>{{ item.valorAnterior || 'N/A' }}</code>
+                </div>
+                <div class="flecha"><span class="material-icons">arrow_forward</span></div>
+                <div class="valor-caja">
+                  <strong>Nuevo:</strong>
+                  <code>{{ item.valorNuevo }}</code>
+                </div>
+              </div>
+
+              <div style="display: flex; gap: 10px; margin-top: 12px; align-items: center; flex-wrap: wrap;">
+
+                <div *ngIf="item.ipAddress || item.detalleError">
+                  <button class="btn-expandir" (click)="toggleHistorial(item.idHistorial)" style="margin: 0;">
+                    {{ historialActivo === item.idHistorial ? 'Ocultar Detalles' : 'Ver Detalles Técnicos' }}
+                    <span class="material-icons" style="font-size: 18px;">
+              {{ historialActivo === item.idHistorial ? 'expand_less' : 'expand_more' }}
+            </span>
+                  </button>
+                </div>
+
+                <button class="btn-outline" (click)="generarConstanciaPdf(item)" style="display: inline-flex; align-items: center; gap: 5px; padding: 4px 12px; font-size: 0.85rem; border-color: var(--border-color); color: var(--text-main);">
+                  <span class="material-icons" style="font-size: 16px; color: #ef4444;">picture_as_pdf</span>
+                  Constancia PDF
+                </button>
+
+              </div>
+
+              <div *ngIf="historialActivo === item.idHistorial" class="details-expanded">
+                <div *ngIf="item.ipAddress" style="margin-bottom: 5px;">
+                  <strong>IP de Origen:</strong> {{ item.ipAddress }}
+                </div>
+                <div *ngIf="item.detalleError" style="color: var(--danger);">
+                  <strong>Motivo de Fallo:</strong> {{ item.detalleError }}
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </ng-container>
+</div>

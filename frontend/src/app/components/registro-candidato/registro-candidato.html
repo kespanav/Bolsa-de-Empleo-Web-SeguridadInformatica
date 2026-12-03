@@ -1,0 +1,253 @@
+<div class="registro-wrapper">
+  <div class="panel-izquierdo">
+    <div class="overlay-verde"></div>
+    <div class="overlay-gradiente"></div>
+
+    <div class="contenido-lateral">
+      <div class="marca">
+        <div class="logo-escudo">U</div>
+        <div class="textos-marca">
+          <span class="titulo-marca">Bolsa de Empleo</span>
+          <span class="subtitulo-marca">Univ. Técnica Estatal de Quevedo</span>
+        </div>
+      </div>
+
+      <div class="hero-section">
+        <div class="badge-oficial">✦ Portal Oficial UTEQ</div>
+        <h2 class="hero-titulo">Tu carrera<br>profesional<br>empieza aquí</h2>
+        <p class="hero-texto">Accede a cientos de oportunidades laborales de empresas que valoran el talento de la UTEQ.</p>
+
+        <ul class="lista-beneficios">
+          <li><div class="numero-badge">01</div><span>Crea tu perfil profesional completo</span></li>
+          <li><div class="numero-badge">02</div><span>Explora ofertas de empresas aliadas</span></li>
+          <li><div class="numero-badge">03</div><span>Postula con respaldo institucional</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel-derecho">
+    <div class="formulario-container">
+
+      <div class="cabecera-form">
+        <div class="etiqueta-top">
+          <div class="punto-verde"></div>
+          <span>Registro de Postulante</span>
+        </div>
+        <h1 class="titulo-form">Crea tu perfil profesional</h1>
+        <p class="subtitulo-form">Completa tus datos personales para empezar.</p>
+      </div>
+
+      <form (submit)="registrar()" #registroForm="ngForm" class="grid-form">
+
+        <div class="google-btn-container" style="display: flex; flex-direction: column; align-items: center; margin-bottom: 25px;">
+          <asl-google-signin-button type="standard" size="large"></asl-google-signin-button>
+
+          <div style="display: flex; align-items: center; width: 100%; margin-top: 20px;">
+            <hr style="flex: 1; border: none; border-top: 1px solid #e2e8f0;">
+            <span style="padding: 0 15px; color: #64748b; font-size: 14px; font-weight: 500;">O completa tus datos</span>
+            <hr style="flex: 1; border: none; border-top: 1px solid #e2e8f0;">
+          </div>
+        </div>
+        <div class="form-row dos-columnas">
+          <div class="form-group">
+            <label>Nombre</label>
+            <div class="input-icon-wrapper">
+              <span class="material-icons icono-input">person</span>
+              <input
+                type="text"
+                name="nombre"
+                [(ngModel)]="nombre"
+                placeholder="Ej: Juan"
+                class="input-moderno con-icono"
+                [style.border-color]="nombre && (!esSoloLetras(nombre) || tieneNumeros(nombre)) ? '#dc2626' : ''"
+                required
+              >
+            </div>
+            <small *ngIf="nombre && tieneNumeros(nombre)"
+                   style="color: #dc2626; font-size: 11px; font-weight: 500; margin-top: 3px; display: block;">
+              ⚠️ No se permiten números en el nombre.
+            </small>
+            <small *ngIf="nombre && !tieneNumeros(nombre) && !esSoloLetras(nombre)"
+                   style="color: #dc2626; font-size: 11px; font-weight: 500; margin-top: 3px; display: block;">
+              ⚠️ Solo se permiten letras.
+            </small>
+          </div>
+          <div class="form-group">
+            <label>Apellido</label>
+            <div class="input-icon-wrapper">
+              <span class="material-icons icono-input">person</span>
+              <input
+                type="text"
+                name="apellido"
+                [(ngModel)]="apellido"
+                placeholder="Ej: Pérez"
+                class="input-moderno con-icono"
+                [style.border-color]="apellido && (!esSoloLetras(apellido) || tieneNumeros(apellido)) ? '#dc2626' : ''"
+                required
+              >
+            </div>
+            <small *ngIf="apellido && tieneNumeros(apellido)"
+                   style="color: #dc2626; font-size: 11px; font-weight: 500; margin-top: 3px; display: block;">
+              ⚠️ No se permiten números en el apellido.
+            </small>
+            <small *ngIf="apellido && !tieneNumeros(apellido) && !esSoloLetras(apellido)"
+                   style="color: #dc2626; font-size: 11px; font-weight: 500; margin-top: 3px; display: block;">
+              ⚠️ Solo se permiten letras.
+            </small>
+          </div>
+        </div>
+
+        <label class="checkbox-verificacion">
+          <input
+            type="checkbox"
+            name="verificacionCorreo"
+            [(ngModel)]="verificacionCorreoObligatoria"
+            (ngModelChange)="onToggleVerificacionCorreo()"
+          >
+          <span>Verificar correo electrónico (obligatorio)</span>
+        </label>
+        <p class="hint-verificacion" *ngIf="!verificacionCorreoObligatoria">
+          Modo prueba: puedes usar un correo ficticio sin enviar código.
+        </p>
+
+        <div class="form-group">
+          <label>Correo Electrónico</label>
+          <div class="input-con-boton" [class.solo-correo]="!verificacionCorreoObligatoria">
+            <div class="input-icon-wrapper">
+              <span class="material-icons icono-input">mail</span>
+              <input type="email" name="correo" [(ngModel)]="correo" placeholder="usuario@uteq.edu.ec" class="input-moderno con-icono"
+                     [style.border-color]="correo && !esCorreoValido() ? '#dc2626' : ''" required>
+            </div>
+            <button
+              *ngIf="verificacionCorreoObligatoria"
+              type="button"
+              class="btn-enviar-codigo"
+              (click)="enviarCodigo()"
+              [disabled]="enviandoCodigo || !esCorreoValido()"
+            >
+              <span class="material-icons btn-icon">{{ enviandoCodigo ? 'hourglass_empty' : 'send' }}</span>
+              {{ enviandoCodigo ? 'Enviando...' : 'Enviar Código' }}
+            </button>
+          </div>
+          <small *ngIf="correo && !esCorreoValido()"
+                 style="color: #dc2626; font-size: 11px; font-weight: 500; margin-top: 3px; display: block;">
+            ⚠️ Ingrese un correo electrónico válido (ej: usuario@uteq.edu.ec).
+          </small>
+        </div>
+
+        <div class="form-group" *ngIf="verificacionCorreoObligatoria">
+          <label>Código de Verificación</label>
+          <input type="text" name="codigo" [(ngModel)]="codigoVerificacion" (input)="validarCodigoVisual()" maxlength="6"
+                 class="input-moderno" [class.is-valid]="codigoValido" [class.is-invalid]="codigoInvalido"
+                 placeholder="Ingresa el código de 6 dígitos" required>
+        </div>
+
+        <div class="form-group">
+          <label>Contraseña</label>
+          <div class="input-icon-wrapper">
+            <span class="material-icons icono-input">lock</span>
+            <input type="password" name="pass" [(ngModel)]="contrasena" placeholder="Mínimo 8 caracteres" class="input-moderno con-icono"
+                   [style.border-color]="contrasena && !esContrasenaValida() ? '#dc2626' : ''" required minlength="8">
+          </div>
+          <small *ngIf="contrasena && !esContrasenaValida()"
+                 style="color: #dc2626; font-size: 11px; font-weight: 500; margin-top: 3px; display: block;">
+            ⚠️ La contraseña debe tener al menos 8 caracteres.
+          </small>
+        </div>
+
+        <div class="form-row dos-columnas">
+          <div class="form-group">
+            <label>Teléfono</label>
+            <div class="input-icon-wrapper">
+              <span class="material-icons icono-input">phone</span>
+              <input
+                type="text"
+                name="tel"
+                [(ngModel)]="telefono"
+                maxlength="10"
+                placeholder="099..."
+                class="input-moderno con-icono"
+                [style.border-color]="telefono && (!esTelefonoValido(telefono) || tieneLetras(telefono)) ? '#dc2626' : ''"
+              >
+            </div>
+            <small *ngIf="telefono && tieneLetras(telefono)"
+                   style="color: #dc2626; font-size: 11px; font-weight: 500; margin-top: 3px; display: block;">
+              ⚠️ No se permiten letras en el teléfono. Solo números.
+            </small>
+            <small *ngIf="telefono && !tieneLetras(telefono) && !esTelefonoValido(telefono)"
+                   style="color: #dc2626; font-size: 11px; font-weight: 500; margin-top: 3px; display: block;">
+              ⚠️ El teléfono debe tener 10 dígitos numéricos.
+            </small>
+          </div>
+          <div class="form-group">
+            <label>Género</label>
+            <select name="gen" [(ngModel)]="genero" class="input-moderno">
+              <option value="" disabled>Seleccione</option>
+              <option value="Masculino">Masculino</option>
+              <option value="Femenino">Femenino</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row dos-columnas">
+          <div class="form-group">
+            <label>Provincia</label>
+            <select name="provincia" [(ngModel)]="idProvinciaSeleccionada" (ngModelChange)="onProvinciaChange()" class="input-moderno" required>
+              <option [ngValue]="null" disabled selected>Seleccione Provincia</option>
+              <option *ngFor="let p of provincias" [ngValue]="p.idProvincia">{{p.nombreProvincia}}</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Ciudad</label>
+            <select name="ciudad" [(ngModel)]="idCiudadSeleccionada" [disabled]="!idProvinciaSeleccionada" class="input-moderno" required>
+              <option [ngValue]="null" disabled>Seleccione Ciudad</option>
+              <option *ngFor="let c of ciudades" [ngValue]="c.idCiudad">{{ c.nombreCiudad }}</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Fecha de Nacimiento</label>
+          <div class="input-icon-wrapper">
+            <span class="material-icons icono-input">calendar_today</span>
+            <input
+              type="date"
+              name="fechaNac"
+              [(ngModel)]="fechaNac"
+              class="input-moderno con-icono"
+              [min]="fechaMinima"
+              [max]="fechaMaxima"
+              required
+            >
+          </div>
+
+          <div *ngIf="fechaNac && !esMayorDeEdad(fechaNac)"
+               style="color: #dc2626; font-size: 12px; font-weight: 500; margin-top: 5px; display: flex; align-items: center; gap: 4px;">
+            <span class="material-icons" style="font-size: 16px;">error_outline</span>
+            Debes ser mayor de 18 años.
+          </div>
+        </div>
+
+        <button type="submit" class="btn-registrar" [disabled]="botonRegistrarDeshabilitado || !registroForm.form.valid">
+
+          <ng-container *ngIf="!registrando">
+            Registrar <span class="material-icons">arrow_forward</span>
+          </ng-container>
+
+          <ng-container *ngIf="registrando">
+            <i class="fa fa-spinner fa-spin" style="margin-right: 8px;"></i> Creando cuenta...
+          </ng-container>
+
+        </button>
+
+      </form>
+
+      <div class="enlaces-inferiores">
+        <p>¿Eres una empresa? <a routerLink="/registro-empresa">Regístrate aquí</a></p>
+        <p>¿Ya tienes una cuenta? <a routerLink="/login">Inicia Sesión</a></p>
+      </div>
+
+    </div>
+  </div>
+</div>

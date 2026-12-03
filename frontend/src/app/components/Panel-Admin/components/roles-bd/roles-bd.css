@@ -1,0 +1,106 @@
+.page-container { max-width: 1400px; margin: 0 auto; padding: 2rem; font-family: 'Inter', system-ui, sans-serif; color: #0f172a; }
+.page-header { margin-bottom: 2rem; display: flex; justify-content: space-between; align-items: flex-end; }
+.header-text h1 { font-size: 1.8rem; font-weight: 800; color: #0f172a; display: flex; align-items: center; gap: 12px; margin: 0 0 5px 0; letter-spacing: -0.5px; }
+.header-icon-main { color: #4f46e5; font-size: 2.2rem !important; }
+.page-description { color: #64748b; font-size: 0.95rem; margin: 0; }
+
+.fade-in { animation: fadeIn 0.3s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+/* Alertas */
+.alert { padding: 1rem 1.2rem; border-radius: 10px; display: flex; align-items: center; gap: 10px; margin-bottom: 1.5rem; font-weight: 600; font-size: 0.95rem; animation: slideIn 0.3s ease; }
+@keyframes slideIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+.alert-success { background: #f0fdf4; color: #166534; border: 1px solid #bbf7d0; }
+.alert-error { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+
+/* Botones */
+.action-bar { margin-bottom: 1.5rem; display: flex; justify-content: flex-end; }
+.btn-primary { background: #4f46e5; color: white; border: none; padding: 0.7rem 1.5rem; border-radius: 10px; font-weight: 600; font-size: 0.95rem; cursor: pointer; display: flex; align-items: center; gap: 8px; transition: all 0.2s; }
+.btn-primary:hover:not(:disabled) { background: #4338ca; box-shadow: 0 4px 12px rgba(79, 70, 229, 0.2); transform: translateY(-1px); }
+
+/* Grid y Tarjetas */
+.roles-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 1.5rem; }
+.rol-card { background: white; border-radius: 16px; border: 1px solid #e2e8f0; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.03); overflow: hidden; transition: all 0.2s ease; }
+.rol-card:hover { border-color: #cbd5e1; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.08); transform: translateY(-2px); }
+
+.rol-header { padding: 1.2rem 1.5rem; border-bottom: 1px solid #f1f5f9; display: flex; justify-content: space-between; align-items: center; background: #fafafa; }
+.rol-title-section { display: flex; align-items: center; gap: 12px; }
+.icon-box-role { width: 38px; height: 38px; background: #e0e7ff; color: #4f46e5; border-radius: 10px; display: flex; align-items: center; justify-content: center; }
+.rol-title-section h3 { font-size: 1.15rem; font-weight: 700; color: #0f172a; margin: 0; }
+
+.rol-actions { display: flex; gap: 6px; }
+.btn-action-icon { background: transparent; border: 1px solid transparent; width: 34px; height: 34px; border-radius: 8px; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.2s; color: #64748b; }
+.btn-action-icon .material-icons { font-size: 1.1rem; }
+.btn-action-icon.edit:hover { background: #eff6ff; color: #2563eb; border-color: #bfdbfe; }
+.btn-action-icon.delete:hover { background: #fef2f2; color: #dc2626; border-color: #fecaca; }
+
+.rol-body { padding: 1.2rem 1.5rem; }
+.rol-info { display: flex; flex-direction: column; gap: 10px; }
+.info-item { display: flex; align-items: center; gap: 10px; color: #475569; font-size: 0.9rem; }
+.icon-detail { color: #94a3b8; font-size: 1.1rem !important; }
+.info-item strong { color: #0f172a; }
+
+.empty-state, .loading-container { text-align: center; padding: 4rem 2rem; color: #94a3b8; background: white; border-radius: 16px; border: 2px dashed #e2e8f0; grid-column: 1 / -1; }
+.empty-state .material-icons { font-size: 4rem; color: #cbd5e1; margin-bottom: 1rem; }
+.spinner { width: 40px; height: 40px; border: 3px solid #f1f5f9; border-top-color: #4f46e5; border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto 1rem auto; }
+
+@media (max-width: 768px) {
+  .page-container {
+    padding: 1rem;
+  }
+
+  .page-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+  }
+
+  .header-text h1 {
+    font-size: 1.35rem;
+  }
+
+  .roles-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .action-bar .btn-primary {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+
+/* --- Estilos para el botón de Enlazar --- */
+.rol-footer {
+  padding: 0 1.5rem 1.2rem 1.5rem;
+  margin-top: auto; /* Empuja el footer hacia abajo si las tarjetas tienen diferentes alturas */
+}
+
+.btn-enlazar {
+  width: 100%;
+  background: #eef2ff;
+  color: #4f46e5;
+  border: 1px dashed #a5b4fc;
+  padding: 0.6rem;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 0.9rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: all 0.2s ease;
+}
+
+.btn-enlazar:hover {
+  background: #4f46e5;
+  color: white;
+  border-style: solid;
+  border-color: #4f46e5;
+  box-shadow: 0 4px 12px rgba(79, 70, 229, 0.2);
+}
+
+.btn-enlazar .material-icons {
+  font-size: 1.2rem;
+}
